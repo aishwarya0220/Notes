@@ -1018,3 +1018,14 @@ jobs:
 
 
 is structurally different from incorrectly indenting runs-on. When you're learning, treat the indentation as part of the syntax, not merely formatting.
+
+
+GitHub Actions isn't a type of test.
+
+GitHub Actions is an automation platform.
+
+You can tell GitHub:
+
+"Whenever someone pushes code, automatically install dependencies, run our tests, build the application, and tell us whether everything passed."
+
+GitHub Actions performs those steps.
