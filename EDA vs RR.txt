@@ -1,0 +1,9 @@
+EDA 
+
+producer announces an event; other interested components subscribe to that event via an event broker and react; docoupling(temporal,locational,dependency), reactive
+issues - eventual consistency, duplicate events(changes made but failure b4 acknowledgement), unexpected ordering(paymentRefunded b4 paymentCaptured),
+complex failure handling,
+
+RR
+
+direct interactn; caller needs to know who to contact and generally waits for the operation's response; high coupling; relatively easier failure handling,
