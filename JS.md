@@ -74,3 +74,27 @@ Why use them - provide encapsulation -
 # Hoisting
 
 behavior where JavaScript's execution setup(its executn env. thus declarations arent literally moved) makes certain declarations available before execution reaches their textual position.
+
+# fetch vs axios
+
+Key Differences
+- Dependencies:
+
+fetch: Built-in. Zero extra npm install required.
+
+axios: Requires npm install axios.
+
+- JSON Parsing:
+
+fetch: You have to manually parse the response body (e.g., const data = await response.json()).
+
+axios: Automatically parses JSON responses for you.
+
+- Error Handling (Crucial Difference):
+
+fetch: Only throws an error if there is a true network failure (like the server being completely dead). If the Payment Service returns a 400 Bad Request or 500 Server Error, fetch considers that a "successful" network response, so you have to manually check if (!response.ok) to trigger your catch block.
+
+axios: Automatically treats any status code outside the 2xx range (like 4xx or 5xx) as an error and jumps straight into your catch block.
+
+- Which one should you prefer?
+Use native fetch! Since it's built into modern Node.js, it keeps your project lightweight with one fewer dependency. You just need to make sure you handle the non-2xx status codes properly.
