@@ -7,3 +7,4 @@ Imagine your code calls a third-party payment gateway (like Stripe), the gateway
 
 two identical requests sneak past Redis simultaneously (a race condition)
 
+Structured a mock gateway adapter(internal utility function) instead of external sandbox api. more details in gemini response(text for ctrl+f = give hints for creating a mock gateway pattern)
