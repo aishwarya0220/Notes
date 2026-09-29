@@ -1,0 +1,1 @@
+# connection, channel, exchange and its types, queue, binding & routing key, durable parameter, 
