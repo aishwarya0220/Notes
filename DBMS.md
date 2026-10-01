@@ -68,7 +68,7 @@ Greater chance of inconsistent data
 
 # Key and types
 
-- Primary -- uniquely identifies every row; cant be null; must be unique; only one primary key constraint per table
+- Primary -- uniquely identifies every row; cant be null; acts like a constraint on the table; must be unique; only one primary key constraint per table
 use case - Every Student needs an unambiguous identity → student_id
 
 - Foreign -- stores value that refers to a key in another table; represent reltnship b/w tables. 
@@ -221,3 +221,104 @@ Alice	102
 Alice	103
 
 same can be applied for many-many reltnshps.
+
+# Indexing 
+
+- What is index - 
+
+id    name       city
+-------------------------
+1     Alice      Mumbai
+2     Bob        Delhi
+3     Carol      Mumbai
+4     Dave       Pune
+5     Eve        Delhi
+
+SELECT *
+FROM Users
+WHERE city = 'Mumbai';
+
+Thus we scan - 
+
+Alice   → Mumbai ✓
+Bob     → Delhi  ✗                     worst case - takes up O(n)
+Carol   → Mumbai ✓
+Dave    → Pune   ✗
+Eve     → Delhi  ✗
+
+but if have idx on city - CREATE INDEX idx_city ON Users(city);
+
+db maintains roughly a structure like - 
+
+city       → rows
+----------------------
+Delhi      → 2, 5
+Mumbai     → 1, 3
+Pune       → 4
+
+making retrieval faster; idx isnt actual row data. rather a db structure that helps navigate to actual data; can have an idx which is not the primary key
+
+What if every attribute is made an index? index makes reads cheaper but makes writes and storage more expensive
+
+instead of --
+
+    INSERT
+    ↓
+    store row
+
+we have to do --
+
+    INSERT
+    ↓
+    store row
+    +
+    update index 1
+    +
+    update index 2
+    +
+    update index 3
+    +
+    update index 4
+    +
+    update index 5
+
+- B-tree(balanced tree) -- data structure designed to store sorted data and allow searches, sequential access, insertions, and deletions in logarithmic time; leaf nodes contain indexed keys and references to actual data(can store actual data also depending on clustered vs non-clustered); one node can have many childrens unlike binary tree thus has high branching factor; can retrieve range of query; 
+
+                         [50]
+                       /      \
+                  < 50          > 50
+                  /              \
+            [20, 35]          [70, 90]
+
+for insertion, tree must preserve its ordering and thus sometimes may consume lot of work. eg. splitting a node(if node becomes full)
+
+- B+ tree -- optimized variant of above; Internal nodes only store keys (routing pointers), while actual data records or record pointers are exclusively stored in the leaf nodes. Furthermore, all the leaf nodes are linked together sequentially via a linked list
+
+- Non-Clustered & clustered indexing -- nahi samjha
+
+- Selectivity -- basically asking: How much does this condition narrow down the rows?
+
+- Composite index -- index created on two or more columns within a single table
+
+- how dbms separates user's view of data from its physical storage. 
+
+1. Physical Level (Internal Schema) – How the data is stored.
+eg. dbms actually stores pages, records, indexes, metadata, etc.
+
+2. Logical Level (Conceptual Schema) – What data is stored and how it relates.
+eg. we think -> Users(id, name, age)
+
+3. External Level (View Schema) – What specific parts of the data individual users actually see.
+
+
+# Transaction & Concurrency
+
+- Transaction -- transaction is a logical unit of database work
+
+- Concurrency -- multiple transactions are executing during overlapping periods; thats desirable else others have to wait making system slow thus more concurrency generally gives better throughput, but can make interactions between transactions harder to reason about.
+
+- Dirty read -- occurs when one transaction reads data written by another transaction before that other transaction has committed
+
+- Non repeatable read -- concurrency error that happens when a transaction reads the exact same row twice and gets a different value each time because another transaction updated or deleted that row and committed the change in between those reads
+
+- Phantom read -- happens in a database when a transaction runs the exact same range query twice and gets a different set of rows because another concurrent transaction inserted or deleted matching rows in between
