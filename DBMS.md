@@ -294,7 +294,19 @@ for insertion, tree must preserve its ordering and thus sometimes may consume lo
 
 - B+ tree -- optimized variant of above; Internal nodes only store keys (routing pointers), while actual data records or record pointers are exclusively stored in the leaf nodes. Furthermore, all the leaf nodes are linked together sequentially via a linked list
 
-- Non-Clustered & clustered indexing -- nahi samjha
+- Clustered indexing -- decides the physical order of the data in the table; can have only one clustered idx
+eg. ID	Name
+    1	Amit
+    2	Rahul
+    3	Sneha
+    4	Zoya
+
+- Non-clustered indexing -- like index at front of book; contains the value you're searching for and a pointer to where the actual data is located; can have multiple indexes
+eg. Name	Location
+    Amit	→ Row 1
+    Rahul	→ Row 2
+    Sneha	→ Row 3
+    Zoya	→ Row 4
 
 - Selectivity -- basically asking: How much does this condition narrow down the rows?
 
@@ -317,8 +329,103 @@ eg. we think -> Users(id, name, age)
 
 - Concurrency -- multiple transactions are executing during overlapping periods; thats desirable else others have to wait making system slow thus more concurrency generally gives better throughput, but can make interactions between transactions harder to reason about.
 
-- Dirty read -- occurs when one transaction reads data written by another transaction before that other transaction has committed
+- Dirty read -- occurs when one transaction reads data written by another transaction before that other transaction has committed and which eventually may have rolledback
 
 - Non repeatable read -- concurrency error that happens when a transaction reads the exact same row twice and gets a different value each time because another transaction updated or deleted that row and committed the change in between those reads
 
-- Phantom read -- happens in a database when a transaction runs the exact same range query twice and gets a different set of rows because another concurrent transaction inserted or deleted matching rows in between
+- Phantom read -- happens in a database when a transaction runs the exact same range query twice and gets a different set of rows because another concurrent transaction inserted or deleted matching rows in between; extra row is k/a phantom
+
+- - Isolation levels -
+
+1) Read Committed - helps fix dirty read by viewing recently committed data at the time of db changes; however non-rep8ble and phantoms are possible; multi step reasoning based transaction can break; 
+eg. 1. Check inventory = 1
+    2. Decide that item can be sold
+    3. Insert order
+
+2) Repeatable read - Once a transaction has established a view of data, reads of that data remain consistent throughout the transaction, subject to the database's exact implementation; it is implemented by snapshot isolation or strict locking(exp of these 2 given below)
+
+
+It behaves like --       Transaction T1
+
+                ┌───────────────────────────────┐
+                │ stable snapshot / read view   │
+                │                               │
+                │   Statement 1 → state A       │
+                │   Statement 2 → state A       │
+                │   Statement 3 → state A       │
+                └───────────────────────────────┘
+
+3) Serializable - establishes that concurrent execution must produce a result equivalent to some serial ordering of the transactions; it is different from serial execution <- executes only one transactions at a time thus v.safe but terrible concurrency
+
+- - Concurrency control mechanisms -
+
+1) multi-version concurrency control(mvcc) - Instead of keeping only one version of a row, the database conceptually maintains multiple versions; MVCC snapshot is not a full physical copy of the entire database. It is better to think of a snapshot as metadata that defines what versions of data are visible to a transaction; offers less lock contention; better for read-heavy workloads; extra storage thus more disk space, memory thus expensive; write-write conflict still exist
+Snapshot isolation - method that ensures all reads in a transaction see a consistent snapshot of the data as it existed when the transaction started; its anomaly is write skew
+
+- write skew - two transactions read overlapping data, make independent decisions based on that data, and write to different rows—allowing both to commit while secretly violating a global business rule or constraint. suppose hospital states one doc must be active on call; 2 docs simulataneously on call; both check each others active state and shut off their phone thus breaking the rule
+
+2) Strict locking - database uses locks aggressively enough to prevent unsafe interleavings
+eg. T1 locks relevant rows/ranges
+    T2 must wait
+can be effective but may cause: blocking, deadlocks, reduced concurrency
+
+3) two-phase locking - involves 2 phases:
+growing phase - transactions acquire locks
+shrinking phase - locks start to release; once releasing phase starts no new locks are acquired
+
+# Locks
+
+1) Pessimistic - assume conflicts are likely → thus lock the resource before modifying it and make competing transactions wait; doesnt simply involve locking a row, rather depends on compatibility rules; issues include: blocking of other pending transactions; deadlock (eg. transactn A locks a/c 1 and then a/c 2 and meanwhile B locks a/c 2 and then a/c 1 leading to a deadlock where after first transaction completion both wait. thus must include an abortion logic) 
+
+2) Optimistic - assume conflicts are uncommon → don't lock; detect a conflict when committing and reject/retry if necessary; commonly implemented using a conditional update involving version number; expensive if conflicts frequent; retries can amplify load(in case many req contend for one record); better for distributed workflows(indpdt operations)
+
+
+# SQL vs noSQL
+
+	                    SQL	                                 NoSQL
+Data model	        Tables/rows	                Documents, key-value, wide-column, graph
+Schema	            Usually predefined	        Often flexible/dynamic
+Relationships	    Excellent	                Usually limited/denormalized
+Joins	            Powerful	                Usually avoided
+Transactions	    Excellent, mature	        Varies by database
+Consistency	        Usually strong	            Varies; often designed for eventual consistency
+Scaling	            Traditionally vertical,	    Often designed for horizontal scaling
+            modern SQL can scale horizontally too
+Querying	        Very expressive	            Depends heavily on database
+Best for	       Relational/business data;    Large-scale or flexible workloads
+
+
+- noSQL includes different data models
+
+1) document - better for user-profile, content mgt, api(use json so document database stores data in the exact same JSON-like structure, meaning you can pass database records directly through your API without transforming or mapping them)
+2) key-value - better for cache, fast lookups, etc
+3) graph - designed around reltnshp. 
+eg.     Alice → knows → Bob
+        Bob → works_at → Company X
+        Alice → purchased → Product Y
+useful when we trying to map out reltnshp
+
+- noSQL is based on BASE model acting as alternative to strict ACID; its basic idea is:
+Basically Available(BA) → system tries to respond even if some nodes fail.
+
+Soft state(S) → data may temporarily be in an inconsistent/intermediate state.
+
+Eventual consistency(E) → replicas may differ briefly, but eventually become consistent.
+
+- disadv - data duplications(eg. entry exist and a field is updated, thus denormalizing data to optimize access patterns); favor eventual consistency; 
+
+- CAP theorem - expl tradeoff in distributed db; states -> distributed system can guarantee at most two of these three properties at the same time: C — Consistency, A — Availability, P — Partition Tolerance
+
+1) consistency - Every read gets the most recent write or an error. eg: If update bank balance from ₹1,000 to ₹500, every database node should immediately show ₹500.
+2) availability - Every request receives a response, even if some nodes are unavailable. eg: If one database server goes down, another server should still respond to your request
+3) partition tolerance -  system continues working even when there is a network failure between database nodes. eg. Node A and Node B cannot communicate, but the system must continue operating.
+
+- Why cant have all 3 together?
+
+Suppose a user updates data on Node A, but because of the network partition, Node B doesn't receive the update. Now a user asks Node B for that data. The system has two choices:
+
+Return the old data → availability is maintained, but consistency is lost.
+
+Refuse/wait for the update → consistency is maintained, but availability is lost.
+
+Therefore, during a network partition, you generally have to choose between Consistency and Availability.

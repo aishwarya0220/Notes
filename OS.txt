@@ -1,5 +1,0 @@
-# Why Virtualization enabled from BIOS? it isolates software from main OS.
-
-Docker uses WSL-2 or Hyper-V to launch a hidden lightweight linux enin the pc. w/o virtualization enabled, it would have to
-
-simulate its own env, making the containers sluggish.
