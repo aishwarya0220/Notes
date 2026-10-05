@@ -329,6 +329,10 @@ eg. we think -> Users(id, name, age)
 
 - Concurrency -- multiple transactions are executing during overlapping periods; thats desirable else others have to wait making system slow thus more concurrency generally gives better throughput, but can make interactions between transactions harder to reason about.
 
+- race condition occur due to interleaving
+
+- interleaving - executing multiple transactions concurrently by switching back and forth between their individual operations (like reading and writing data) rather than waiting for one transaction to completely finish before starting the next
+
 - Dirty read -- occurs when one transaction reads data written by another transaction before that other transaction has committed and which eventually may have rolledback
 
 - Non repeatable read -- concurrency error that happens when a transaction reads the exact same row twice and gets a different value each time because another transaction updated or deleted that row and committed the change in between those reads
