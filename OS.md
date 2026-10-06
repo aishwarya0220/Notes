@@ -11,6 +11,14 @@ simulate its own env, making the containers sluggish.
 - Thread - is the smallest unit of CPU execution within a process; process can contain multiple threads; eg. a browser might use: One thread for handling the user interface, One thread for networking, One thread for rendering, One thread for background tasks;
 Threads belonging to the same process share: Code, Data, Heap, Open files/resources, etc; But each thread has its own: Program counter, CPU registers, Stack, Thread state; can be thought of as process = house and thread = people working inside the house(Different houses have separate resources, while people in the same house share many resources)
 
+- Multiprocessing - uses multiple CPU cores to run independent programs in true parallel; if processes need to communicate then need ipc; relatively has stronger isolation thus bug in one process is less likely to directly corrupt another process's memory
+
+- Multithreading - runs multiple instruction sequences inside a single program to handle tasks concurrently; commn b/w threads is relatively easier <- adv and also danger bcoz of sync issues; since threads share the same process resources, a serious failure in one thread can potentially bring down the entire process
+
+- CPU bound tasks - execution speed is limited by the processing power of the CPU
+
+- I/O bound tasks - execution speed is limited by time spent waiting for external input/output operations like disk reads or network requests; threads can be useful
+
 # Process state model
 
 During its lifetime, a process moves through different states(5)
@@ -114,7 +122,7 @@ It has two types --
 
 1) Physical memory - refers to RAM <- huge collection of bytes where each byte has a physical address; if all processes directly accessed ram, os would face difficulty in isolating their operations; so instead each process gets its own virtual address space(virtual address); is divided into fixed sized chunks called frames
 
-2) Virtual memory - is an abstractn provided by OS and hardware(hdd,ssd,etc); allows a process to use an address space that is larger than the currently available physical RAM, by keeping only needed portions in RAM and storing other portions on secondary storage; is divided into fixed sized chunks called pages; pages and frames are of same size so that pages can be mapped to each physical frame; paging eliminates external fragmentation as process no longer needs contiguous space in ram and can work on virtual address allocation to ram
+2) Virtual memory - is an abstractn provided by OS and hardware(hdd,ssd,etc); allows a process to use an address space that is larger than the currently available physical RAM by keeping only needed portions in RAM and storing other portions on secondary storage; is divided into fixed sized chunks called pages; pages and frames are of same size so that pages can be mapped to each physical frame; paging eliminates external fragmentation as process no longer needs contiguous space, provides isolation such that p1 cant normally access p2's memory and modify it, ram used efficiently as not every part of program needs to be in ram simultaneously;
 
 Bigger picture -- 
 
@@ -130,4 +138,25 @@ Bigger picture --
         ↓
         RAM
 
+- Virtual address - is divided into page number(tells us which page) and offset(tells where inside that page); OS uses page-table for translation into phy address with the MMU(memory-mgt-unit) performing the translation; these page-table lookups can be expensive so a small, fast cache called the TLB (Translation Lookaside Buffer) caches recent virtual to physical translations
 
+- Segmentation - while paging divides memory into fixed size blocks, segmentatn divides a program according to logical units(can have variable size). eg. code segment, data, heap, stack segment, etc; its useful bcoz lets the os represent them separately with each segment having diff permissions and purpose. eg. code -> read + execute, data -> read + write; since have variable size, allocating and freeing them can become hefty; thus modern OS have inclined twd paging due to better memory mgt
+
+- Page fault - an interrupt sent to the operating system when a program tries to access a piece of memory data that is not currently loaded into the physical RAM, might be sitting on disk/ssd; doesnt necessarily mean something went wrong, a rough sequency is -> 1. CPU accesses virtual address 2. MMU checks page table 3. Page isn't present 4. Hardware raises page-fault exception 5. OS takes control 6. OS finds the page on storage 7. OS finds a free frame in RAM OR chooses a page to evict 8. Required page is loaded into RAM 9. Page table is updated 10. Instruction is restarted 11. Program continues; issue bcoz page faults are expensive, however 1 or 2 might not be a big deal but if repetitively doe this process then becomes a drag thus comes concept of thrashing; 
+
+- Thrashing - occurs when a system spends most of its time handling page faults and moving pages between memory and storage rather than executing useful work; usually happens bcoz there isn't enough physical memory for the active working sets of processes
+
+
+# Inter-process communication: pipes, shared memory, message queues
+
+- why need IPC? each process has own virtual address space; sometimes need to communicate eg. Producer process → consumer process, Parent process → child process; thus need IPC
+
+- 3 mechanisms of IPC: 
+
+1) pipes - unidirectional or bidirectional data channel used to stream data sequentially, typically between related parent-child processes; this pipeline is managed by the os; anonymous pipes dont generally have a filesystem visible name and usually used b/w reltd processes; named pipes have an identifier in the filesystem namespace. this allows unrelated processes to communicate through it; pipes are stream oriented(data is read and written as a continuous, unstructured sequence of bytes); kernel is involved
+
+2) shared memory - designated region of physical memory is shared by multiple cooperating processes; processes read and write directly to this common memory space without needing system calls or kernel intervention during the data exchange; fastest ipc(as kernel involved in its setting up and steps away during data transfers) but requires sync mechanisms to prevent race conditions,etc;
+
+3) message passing - mechanism where processes communicate by exchanging discrete data packets (messages) managed by the OS kernel(ref below for meaning); msg queue is one of tools to implement msg passing; it preserves msg boundaries unlike pipes(streams)
+
+- OS and Kernel - OS includes the kernel, user interfaces (like a desktop or command line), system tools, and files while kernel is the central piece that loads first when computer is turned on; it is the core program that talks and manages the hardware
