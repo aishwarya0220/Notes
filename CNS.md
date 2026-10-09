@@ -1,0 +1,45 @@
+# Encoding
+
+- translates data from one format or structure into another so that systems can process, store, or transmit it reliably; makes data understandable for specific use cases like programs, OS or hardware devices; Converts diverse data types text, numbers, symbols into a uniform structure such as UTF-8 or ASCII thereby providg standardizn; 
+
+- base64 - specific type of binary-to-text encoding; converts raw binary data (like images, audio files, or encrypted blocks) into a safe, printable set of ASCII characters; allows data to flow thru legacy(text-only) channels; prevents special character conflicts; however xpands data size by around 33%; not encryption
+
+# Encryption
+
+- plain txt + key -> encryptn -> cipher txt; intentionally reversible
+
+- symmetric - same secret key used for encr and decr; preferred when 2 parties already share a secret; scalable per conncn(1 established session key can protect many records of commn); 
+
+- key distribn problem - how the users get secret key in first place is a complication coz attacker can read that key and enjoy entire commn; done by mechanisms like asymmetric key encapsulatn; scalablt issues persist - If every pair of users in a system needs its own shared key, n users may req n(n-1)/2
+
+- asymmetric key encapsuln - recipient cr8s pvt key, pub key is calculated from pvt key using a one way formula; pub key is used by sender to encrypt the msg which is then decrypted using pvt key; bcoz asymmetric cryptography (like RSA or ECC) relies on heavy mathematical operations involving large numbers and modular arithmetic, it is computationally slow and resource-intensive. Symmetric cryptography (like AES) uses simpler block-cipher operations that are blindingly fast and require fewer CPU cycles. this gives us the best of both worlds: the secure, un-sniffable setup of asymmetric key exchange combined with the high-speed performance of symmetric encryption; 
+
+# Hashing
+
+- takes arbitrary input and produces a fixed-size output; is designed to make recovering the original input computationally infeasible; to recover, compute the hash again and compare(enter the i.p test and compare if it both hashed output match)
+
+- why are passwords hashed and not encrypted? if encrypted then sys needs a decrypn key, if hacker somehow gets its access it can decrypt all users; thus in hashing, authentication only requires proving that the supplied password produces the expected verifier; it does not require recovering the original password; 
+
+even though hashing is fast and lightweight, passwords are usually low entropy and can be cracked by brute force from a attacker thus passwords must be deliberately computationally expensive; 
+
+to fix such low entropy issues, salting is used which involves creating a random salt: before hashing data (like a password), the computer adds a long string of random, unique characters. every user gets a different random salt, the resulting hash changes completely making each password-hashing operation unique and pre-computed lookup tables completely useless. however salt is not secret and is stored alongside hash
+
+- hash collision happens when a hash function generates the same index or hash value for two different input keys; bcoz a hash table has a limited number of slots, collisions are mathematically unavoidable when the number of possible inputs is larger than the number of available slots; 
+
+# Digital certificates
+
+- establishes authenticity of the server we try to reach(hacker may disguise itself as the server itself and share pub key, etc)
+
+- digitally signed document that binds an identity to a pub key; usually contains - subject identity(eg. api.example.com), certi validity period, CA's digital sign, etc; however certi not automatically trustworthy & client must validate it; certi doesnt prove if site safe or not. phishing site can have valid certi for its domain thus it protects our conncn to the reqd domain but doesnt guarantee if the domain itself is safe
+
+# Certificate Authority
+
+- attackers could cr8 own certi thus such authorities establish trust; certi obtained by CA after validations performed by it; trusted CAs are maintained by OS, browsers or apps
+
+- eg. include lets Encrypt, Digicert
+
+# Digital Signature 
+
+- cryptographic mechanism that allows a recipient to verify that data was signed using the private key corresponding to a particular public key; provides integrity and authenticity of the signing key; 
+
+signer uses a signing algorithm and private key to produce a signature over specific data; recipient obtains the signed data and signature; recipient verifies the signature using the corresponding public key
