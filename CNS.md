@@ -26,6 +26,8 @@ to fix such low entropy issues, salting is used which involves creating a random
 
 - hash collision happens when a hash function generates the same index or hash value for two different input keys; bcoz a hash table has a limited number of slots, collisions are mathematically unavoidable when the number of possible inputs is larger than the number of available slots; 
 
+- bcrypt and argon2 are cryptographic algorithms that are intentionally designed to store passwords so that they take noticeable fraction of second(100-200ms; though seems nothng, it ruins attacker's bf) to login; are made heavy from both time and space(for argon, this aspect is configurable) perspectives
+
 # Digital certificates
 
 - establishes authenticity of the server we try to reach(hacker may disguise itself as the server itself and share pub key, etc)
@@ -40,12 +42,31 @@ to fix such low entropy issues, salting is used which involves creating a random
 
 # Digital Signature 
 
-- cryptographic mechanism that allows a recipient to verify that data was signed using the private key corresponding to a particular public key; provides integrity and authenticity of the signing key; 
+- cryptographic mechanism that allows a recipient to verify that data was signed using the private key corresponding to a particular public key; provides integrity and authenticity of the signing key; signed msg may be completely readable by anyone
 
-signer uses a signing algorithm and private key to produce a signature over specific data; recipient obtains the signed data and signature; recipient verifies the signature using the corresponding public key
+- its creation involves hashing the msg to create a fixed size segment then applying pvt key to that hash
+
+signer uses a signing algorithm and private key to produce a signature over specific data; recipient obtains the signed data and signature; recipient verifies the signature using the corresponding public key; thus pvt key is used to sign and pub key is used to verify
+
+- why cant attacker create a digital sign? bcoz they do not possess the owner's private key, and extracting or guessing it from publicly available information is computationally impossible
+
 
 # TLS
 
 TLS protects http msgs; modern tls uses:
-- diffie-hellman key exchange <- mathematical method that lets two people create a shared secret key over a public network without ever sending the key itself; works like this - Two users, Alice and Bob, agree on two public numbers: a large prime number (p) and a base generator (g). Anyone can see these numbers. Alice picks a secret private number (a), and Bob picks his own secret private number (b). Alice calculates \(A = g^a \pmod p\) and sends A to Bob. Bob calculates \(B = g^b \pmod p\) and sends B to Alice. Alice takes Bob's value and raises it to her secret power (\(S = B^a \pmod p\)). Bob does the same with Alice's value (\(S = A^b \pmod p\)). Both arrive at the exact same secret key (\(g^{ab} \pmod p\))
+- ephemeral diffie-hellman key exchange <- mathematical method that lets two people create a shared secret key over a public network without ever sending the key itself; ephemeral means that both parties generate a brand-new, temporary key pair for every single session or connection. Once the session ends, those private keys are deleted immediately from memory; works like this - Two users, Alice and Bob, agree on two public numbers: a large prime number (p) and a base generator (g). Anyone can see these numbers. Alice picks a secret private number (a), and Bob picks his own secret private number (b). Alice calculates \(A = g^a \pmod p\) and sends A to Bob. Bob calculates \(B = g^b \pmod p\) and sends B to Alice. Alice takes Bob's value and raises it to her secret power (\(S = B^a \pmod p\)). Bob does the same with Alice's value (\(S = A^b \pmod p\)). Both arrive at the exact same secret key (\(g^{ab} \pmod p\))
 
+# TLS handshake
+
+1) client hello - lists tls versions supported, cipher suites, random string of data
+2) server hello - picks tls version and cipher suite, sends its digital certi and its own random string
+3) browser authenticates certi then both sides create their session key(symmetric)
+4) both sides send finished msg encrypted with session key thus secure channel opens
+
+however tls 1.3 trims the process by making the client guess server's preferred key exchange algo in server hello stage thus reducing from 2 round trip to 1; a 0 round trip version also exist from tls 1.3(just be aware)
+
+# OWASP style web attacks
+
+1) XSS - occurs when an app includes attacker-controlled content in a page in a way that the browser interprets as executable code; Suppose a social platform lets users post comments. A comment should be treated as data, but an unsafe rendering path may cause the browser to interpret part of it as HTML or JavaScript; malicious code running in client's env may perform actions as the user(tho doesnt automatically grant access to cookies, entire device); xss can be performed on dom,db,etc; 
+
+defences include: context aware output escaping thereby neutralizg characters that have special meaning in the o/p context; sanitizing intentionally allowed rich html; using safe dom api; content security policy of browsers which restrict which scripts to load and execute; httponly cookies reduces risk of cookie theft as cant be accessed thru client side scripts
