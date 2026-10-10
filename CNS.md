@@ -43,3 +43,9 @@ to fix such low entropy issues, salting is used which involves creating a random
 - cryptographic mechanism that allows a recipient to verify that data was signed using the private key corresponding to a particular public key; provides integrity and authenticity of the signing key; 
 
 signer uses a signing algorithm and private key to produce a signature over specific data; recipient obtains the signed data and signature; recipient verifies the signature using the corresponding public key
+
+# TLS
+
+TLS protects http msgs; modern tls uses:
+- diffie-hellman key exchange <- mathematical method that lets two people create a shared secret key over a public network without ever sending the key itself; works like this - Two users, Alice and Bob, agree on two public numbers: a large prime number (p) and a base generator (g). Anyone can see these numbers. Alice picks a secret private number (a), and Bob picks his own secret private number (b). Alice calculates \(A = g^a \pmod p\) and sends A to Bob. Bob calculates \(B = g^b \pmod p\) and sends B to Alice. Alice takes Bob's value and raises it to her secret power (\(S = B^a \pmod p\)). Bob does the same with Alice's value (\(S = A^b \pmod p\)). Both arrive at the exact same secret key (\(g^{ab} \pmod p\))
+
