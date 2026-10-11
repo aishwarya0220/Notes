@@ -89,4 +89,73 @@ Tradeoffs - reliability is paid with handshake latency, protocol overhead, conne
 
 - http headers - key-value pairs shared b/w client and sv acting as metadata carrying contextual info about commn. eg. date, res headers(content-type), state mgt using cookies thus bridging gap in http's stateless nature and security/authorizn, payload headers(content-length)
 
-- HTTPS = http + TLS(historically it was ssl); provides - confidentiality(eavesdroppg), integrity(attacker cant modify msg), authentication()
+| Header            | Purpose |
+| :---              | :--- |
+| **Content-Type**  | Format of the message body |
+| **Accept**        | Response formats the client can accept |
+| **Authorization** | Credentials for authentication |
+| **Cache-Control** | Caching rules |
+| **Cookie**        | Cookies sent by the client |
+| **Set-Cookie**    | Instructs the client to store a cookie |
+| **User-Agent**    | Identifies the client software |
+| **Origin**        | Origin of a browser request; relevant to CORS |
+| **Location**      | Resource location or redirect target, depending on status |
+
+- caching in http - stores a res so that client can reuse it. eg. Cache-Control: max-age=3600(valid for 3600sec)
+
+- HTTP is stateless — how do login sessions work? it uses: 
+1) cookies - small piece of data that a server sends to your browser which saves it & sends back with every future req to that server thus actg as storage and delivery envelope on the client side; can use flags like httponly, secure; can hold session key,token,etc
+
+2) sessions - record stored on sv that tracks user's active login state; created as a unique random id as soon as we login typically delivered in a cookie; on every click, client sends cookie to sv which looks up session id to verify; thus high security as sv can instantly revoke session; sessions data is stored in a separate sessions db and permanent personal preferences are mapped to a permanent user id
+
+3) tokens - cryptographically signed string of data that contains the identity and permissions of a specific user; received by user upon login; acts as an id card which help make backend less expensive by making the sv only verify the token with each req instead of checking credentials in the db to authenticate the user; tradeoffs include: unlike session id, cant be confiscated once handed. if user changes pass from a diff device or admin bans the a/c, token is still valid until hits expiration time; thus short-lived tokens are used with short lifes OR
+- Refresh tokens - modern tech; upon auth, sv gives access(short-lived) and refresh(long-lived) tokens; when access token expires, app sends refresh token to sv's token endpoint; sv checks it and hands new access token and thus user stays logged in without needing to login again; tradeoffs - in xss, can steal refresh token and maintain access for months, implementatn complext(token rotn, race conditn, token blacklisting thus adding overhead to db infra)
+
+- https covered in cns
+
+# DNS resolution process
+
+- dns translates human readable domain names into ip addresses used to connect to servers thus acting like a phonebook of internet
+
+- starts with client checking browser cache -> os checks its own dns cache and local host files -> send req to a recursive dns resolver(server that acts as a middleman between a user's device and the global Domain Name System (DNS) infrastructure); resolver checks its own cache -> resolver queries root nameserver. they read domain's extnsn(.com,etc) and direct resolver to appropriate registry -> resolver contact tld dns server which manages all domains with that xtnsn and points twd specific authoritative dns server(eg. godaddy) which stores actual ip addresses -> resolver returns ip 
+
+# IP Addressing, subnetting and NAT
+
+- IP address - logical address assigned to a network interface; it helps identify where packets should be delivered across networks;
+ipv4 = 2^32 possible addresses, ipv6 = 2^128
+
+• Class A: 0.0.0.0 to 127.255.255.255 (Network/Host: 8/24 bits)
+• Class B: 128.0.0.0 to 191.255.255.255 (Network/Host: 16/16 bits)
+• Class C: 192.0.0.0 to 223.255.255.255 (Network/Host: 24/8 bits)
+• Class D: 224.0.0.0 to 239.255.255.255 (Reserved for multicasting)
+• Class E: 240.0.0.0 to 255.255.255.255 (Reserved for experimental/research use)
+
+
+• Class A Private: 10.0.0.0 to 10.255.255.255 (10.0.0.0/8)
+• Class B Private: 172.16.0.0 to 172.31.255.255 (172.16.0.0/12)
+• Class C Private: 192.168.0.0 to 192.168.255.255 (192.168.0.0/16)
+
+- two device can have same ip considering they're on different n/w
+
+• Static IP Address: A permanent address manually assigned to a device, commonly used for servers or network printers
+• Dynamic IP Address: A temporary address automatically assigned by a network router or ISP that changes periodically
+
+- IP address has two main parts — the network portion (which identifies the network) and the host portion (which identifies a specific device)
+
+- subnetting - practice of dividing a large IP network into smaller, logical sub-networks (or subnets) to improve performance, enhance security, and use IP addresses more efficiently; subnetting "borrows" bits from the host portion and converts them into network bits to create smaller sub-networks; subnet mask (or CIDR notation like /24) acts as a guide to tell routers which part of the IP address is the network and which part belongs to the host; devices within the same subnet can talk to each other directly, while communication between different subnets requires a router
+
+- CIDR (Classless Inter-Domain Routing) notation - compact way of writing an IP address and its associated subnet mask using a slash and a number (for example, 192.168.1.0/24)
+
+- N/w address translation(NAT) - method used by a router or firewall to rewrite the IP addresses on data packets as they travel between a private local network and the public internet; working: device on pvt n/w sends req to load a web page -> router intercepts the data packets, swaps pvt ip with router's pub ip and stores this mapping in a nat table -> sv responds and packet arrives with router's pub ip which looks into nat table and matches the session to correct pvt ip and port and forwards to device; since ip/port was modified, checksum is also recalculated by router so device assured that packet not corrupted; conserves ipv4's scarce addresses; hides pvt ip thus enhancing pvc and security
+
+# Load Balancer
+
+- distributes incoming requests across multiple servers so that no single server becomes a bottleneck; improves scalablt, availablt, fault tolerance; common algo include round robin(best when sv have similar capacity and req have similar costs), weighted RR(useful when servers have different CPU, memory, or processing capacity); 
+
+- periodically checks whether a server is healthy, often through a dedicated endpoint such as /health; help prevent a failed server from continuing to receive traffic
+
+# CDN
+
+- geographically distributed network of servers that delivers content(static and dynamic) to users from a location close to them; when user visits a site, cdn uses dns to automatically send the req to closest edge server(local proxy servers placed globally in Points of Presence (PoPs) that store cached copies of your content) instead of far origin server; if edge sv not have a copy(cache), fetches from origin sv, caches it and returns; eg. cloudflare, amazon cloudfront, akamai; limitations - cached content may be stale, personalized or sensitive responses need careful cache-control policies
+
+- dynamic data include changes per user, time or action(eg. shopping cart, feed, dashboard)
