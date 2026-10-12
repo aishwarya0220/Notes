@@ -98,3 +98,60 @@ axios: Automatically treats any status code outside the 2xx range (like 4xx or 5
 
 - Which one should you prefer?
 Use native fetch! Since it's built into modern Node.js, it keeps your project lightweight with one fewer dependency. You just need to make sure you handle the non-2xx status codes properly.
+
+# var vs let vs const
+
+- declaration creates the variable container, initialization fills it with its very first value, and assignment sets a value to the variable at any point (including changing it later)
+
+1) var = f(n) scoped thus can be accessed outside an if block considering still in the same f(n); redeclaratn and reassignment are allowed(ref code #1); its declaratn is hoisted(top of f(n)) and is assigned undefined until js hits assignment line(eg. var a = 10. var a is hoisted and a = 10 remains at the assigned line); since it is undefined(a valid state), the variable is alive from the moment the scope begins and thus no TDZ(ref code #2); 
+
+var a = 10;
+var a = 20; // Allowed
+a = 30;     // Allowed
+
+console.log(greeting); // Output: undefined (No crash!)
+var greeting = "Hello World";
+console.log(greeting); // Output: "Hello World"
+
+2) let = block scoped(anything enclosed in a {}. eg. if or loops). if tried to access, returns referenceError; reassignmt allowed, redeclaratn in same scope not allowed; hoisting dimensions same for let and const: hoisted to top of the respective block but not initialized to undefined. rather enter TDZ(period from entering the scope till let or const has been initialized). considered dead zone bcoz any attempt to read or write to it will crash your program with a ReferenceError
+
+let b = 10;
+// let b = 20; // SyntaxError
+b = 30;       // Allowed
+
+3) const = block scoped; neither redclaratn nor reassignmt in same scope are allowed; cant declare w/o initial value; const prevents reassignment of the variable binding, not mutation of the object it references; can modify an object's properties or mutate an array declared with const(ref code #2), can prevent mutations in them with objects.freeze()
+
+const c = 10;
+// const c = 20; // SyntaxError
+// c = 30;       // TypeError
+
+const user = {
+  name: "Rahul"
+};
+
+user.name = "Amit"; // Valid
+console.log(user.name); // "Amit"
+
+user = {}; // TypeError
+
+- var and let unique behaviors
+
+for (var i = 0; i < 3; i++) {
+  setTimeout(() => console.log(i), 100);                    returns 3,3,3
+}
+
+this happens bcoz var is f(n) scoped and js cr8s only one single block of memory; setTimeout pushes the console.log(i) callbacks into the event queue to run after 1000 ms; meanwhile loop runs synchronously and finishes instantly; by the time 1000ms timer finishes, loop already finished and i has been incremented to 3; since single memory block, all callbacks point to 3; however for let it is different
+
+for (let i = 0; i < 3; i++) {
+  setTimeout(() => console.log(i), 100);                    returns 1,2,3
+}
+
+since let is block scoped, js carves out brand new memory blocks for each iteration; thanks to closure, i belonging to the specific loop is captured; thus even tho callbacks still run after the loop finishes, each callback holds a reference to its own separate version of i
+
+- b4 es6, Immediately Invoked Function Expression (IIFE) was used to solve this behavior; iife is a f(n) that runs as soon as it is defined; iife receives i as a parameter named currentValue it acts as a new local variable within the f(n)'s scope
+
+for (var i = 0; i < 3; i++) {
+  (function(currentValue) {
+    setTimeout(() => console.log(currentValue), 1000);
+  })(i);
+}
