@@ -155,3 +155,34 @@ for (var i = 0; i < 3; i++) {
     setTimeout(() => console.log(currentValue), 1000);
   })(i);
 }
+
+
+# this. keyword
+
+- this = refers to the object that a f(n) is assctd with or the context in which a f(n) is called. (btw console.log is also considered a f(n)); allows us to reuse f(n)s in diff execn contexts. eg. f(n) once defined can be invoked for diff objects using this keyword
+
+4 rules: 
+
+1) global object binding: if f(n) called w/o an object, default binding applies; 
+
+function show() {           // Output in a non-strict browser script: window
+  console.log(this);        // Output in strict mode or an ES module: undefined
+}
+
+show();
+
+2) implicit - occurs when f(n) is invoked as a method on an obj. this keyword is set to the object which is calling the f(n)(left of the dot rule); if nested loops, this references to the immediate object in the chain 
+
+const company = {
+  brand: "TechCorp",
+  employee: {
+    brand: "DevStudio",
+    showBrand() {
+      console.log(this.brand);
+    }
+  }
+};
+
+company.employee.showBrand(); // Output: DevStudio (because 'employee' is left of the dot)
+
+3) explicit - f(n) is forced to use a specific object as its this context; value set by using call(), apply(), bind()
