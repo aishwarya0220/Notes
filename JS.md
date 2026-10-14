@@ -185,4 +185,150 @@ const company = {
 
 company.employee.showBrand(); // Output: DevStudio (because 'employee' is left of the dot)
 
-3) explicit - f(n) is forced to use a specific object as its this context; value set by using call(), apply(), bind()
+3) explicit - f(n) is forced to use a specific object as its this context instead of js decidg it; value set by using call(), apply(), bind()
+
+both call and apply method invoke the f(n) immdtly however primary difference is how they pass arguments; call() requires param to be listed explicitly with ''and ,; apply() handles arguments by passing them together as an array
+
+function introduce(hobby, city) {
+  console.log(`Hello, my name is ${this.name}. I love ${hobby} and live in ${city}.`);
+}
+
+const user = { name: "Alice" };
+
+// Immediately calls the function with 'this' set to 'user'
+introduce.call(user, "hiking", "Seattle");  // Output: Hello, my name is Alice. I love hiking and live in Seattle.
+
+
+// Immediately calls the function, but accepts arguments in an array
+introduce.apply(user, ["hiking", "Seattle"]);   // Output: Hello, my name is Alice. I love hiking and live in Seattle.
+
+bind() doesnt invoke f(n) immdtly. cr8s and stores a copy of the f(n) with this keyword tied to the object we specify
+
+
+const boundIntroduce = introduce.bind(user);    // Returns a brand new function with 'this' permanently bound to 'user'
+
+// You can call it later
+boundIntroduce("hiking", "Seattle");   // Output: Hello, my name is Alice. I love hiking and live in Seattle.
+
+- constructor function is a regular function used as a blueprint to create and initialize multiple objects with the same structure (properties and behaviors)
+
+4) new binding - when call f(n) with new, js treats the f(n) as a constructor f(n) and executes steps like: create empty js object, the this keyword inside the constructor f(n) is permanently bound to the newly created object along with other internal prototype properties
+
+function User(name) {
+  this.name = name; // 'this' points to the newly created, isolated object
+  console.log(this); 
+}
+
+const user1 = new User("Alice"); 
+// Output: User { name: "Alice" }
+// user1 now safely holds the object where `this.name` was assigned.
+
+- bcoz this is dynamic and changes as to how a f(n) is executed in js, js has a rule hierarchy to resolve conflicts when multiple rules apply simultaneously: new binding > explicit binding > implicit binding > default binding; 
+
+function User(name) {
+  this.name = name;
+}
+
+const permanentAlex = User.bind({ name: "Fake Alex" }); 
+// Explicit Binding: We are trying to force 'this' to always be { name: "Fake Alex" }
+
+const user = new permanentAlex("Real Alex");
+// New Binding: We call it with 'new' anyway!
+
+console.log(user.name); // Output: "Real Alex"
+
+
+- Arrow f(n) and this keyword: when you see an arrow function, throw the 4 precedence rules out the window. just look at where the function was typed in the codebase; doesnt have its own this binding and rather inherits this from surrounding(enclosing) scope where the f(n) was physically defined
+
+const user = {
+  name: "Alex",
+  // Regular Function
+  greetRegular: function() {
+    console.log(`Hello, ${this.name}`); 
+  },
+  // Arrow Function
+  greetArrow: () => {
+    console.log(`Hello, ${this.name}`); 
+  }
+};
+
+user.greetRegular(); // Output: "Hello, Alex" (this points to user)
+user.greetArrow();   // Output: "Hello, undefined" (this looks outward to global/window scope)
+
+
+const counter = {
+  count: 0,
+  start() {
+   
+    setTimeout(() => {             // An arrow function inherits `this` from the start() method context
+      this.count++;
+      console.log(this.count); 
+    }, 1000);
+  }
+};
+
+counter.start(); // Output after 1 second: 1
+
+
+# Prototype
+
+- prototype is an object which other objects can use to get properties and methods; need em to reuse properties and methods without duplication; 
+
+const person = {
+  greet: function () {
+    console.log("Hello!");
+  }
+};
+
+const student = {
+  name: "Rahul"
+};
+
+Object.setPrototypeOf(student, person);       
+
+student.greet(); // Hello!          // person has method called greet; student doesnt have it but still can use bcoz person is a prototype thus 
+                                    // person acts as parent and student as a child
+
+- js has several built in prototypes. eg. access push() through array.prototype; when access a property or method, js follows a prototype chain: first checks the object itself(eg. student here), then checks object's prototype(person), continues up the chain(eg. checks array.prototype/object.prototype), if found nothing returns undefined(check below code). each check is called prototype lookup and the sequence is prototype chain
+
+const animal = {
+  eat() {
+    console.log("Eating...");
+  }
+};
+
+const dog = Object.create(animal);
+
+dog.bark = function () {
+  console.log("Woof!");
+};
+
+dog.bark();           // found in the object itself
+dog.eat();            // found from object linked as dog's prototype
+dog.toString();       // found in object.prototype
+
+functions created using normal function declarations have a .prototype property by default, which is used when creating objects with new. Ordinary objects like animal don't have this property automatically
+
+- prototype vs __proto__ - are distinct ways of interacting with object's prototype chain; 
+
+prototype refers to the special object attached to constructor f(n)s(thus available only on f(n) and classes) and acts as blueprint for future inheritances; __proto__ refers to an accessor property found on object instances(thus applicable to array,f(n),object literals)
+
+function Dog(name) {
+  this.name = name;
+}
+
+// 1. Add a shared method to the constructor's blueprint
+Dog.prototype.bark = function() {
+  return "Woof!";
+};
+
+// 2. Create an instance
+const myDog = new Dog("Rover");
+
+// 3. The link in action
+console.log(myDog.__proto__ === Dog.prototype); // true
+console.log(myDog.bark()); // "Woof!" (Inherited via the chain)
+
+_proto_ is discouraged due to deprecation and thus modern practices recommend:
+• To read a prototype: Use Object.getPrototypeOf(obj)
+• To write a prototype: Use Object.setPrototypeOf(obj, newProto)
