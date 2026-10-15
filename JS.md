@@ -332,3 +332,385 @@ console.log(myDog.bark()); // "Woof!" (Inherited via the chain)
 _proto_ is discouraged due to deprecation and thus modern practices recommend:
 • To read a prototype: Use Object.getPrototypeOf(obj)
 • To write a prototype: Use Object.setPrototypeOf(obj, newProto)
+
+
+# Equality and type coercion
+
+== is loose equality; may convert(type coercion(given below)) one or both operands before comparing them; js reads text from left to right thus conversion is usually performed in that manner; 
+
+  5 == "5";    // true
+  true == 1;   // true
+  false == 0;  // true
+
+  [] == false;      // true
+
+whereas === is strict equality; operands must have same type and value; however for non primitive data types(even if have same elements), returns false bcoz it checks whether both variables point to exact same location in memory
+
+  const a = { x: 1 };
+  const b = { x: 1 };
+  const c = a;
+
+  console.log(a === b); // false
+  console.log(a === c); // true
+
+  true === 1; // false
+
+- Type coercion - js's process of converting a value from one type to another; two types - implicit: automatic conversion; explicit: manually converted using f(n)s like Number(), String(), Boolean()
+
+  // Implicit
+  console.log("5" + 2); // "52"
+  console.log("5" - 2); // 3
+
+  console.log(1 + 2);       // 3
+  console.log("1" + 2);     // "12"
+  console.log(1 + "2" + 3); // "123"
+  console.log(1 + 2 + "3"); // "33"
+
+  console.log([] + []); // ""
+  console.log([] + {}); // "[object Object]"
+  console.log({} + []); // Context-dependent in some script positions
+  console.log(({}) + []); // "[object Object]"
+
+  // Explicit
+  console.log(Number("5") + 2); // 7
+  console.log(String(5));        // "5"
+  console.log(Boolean(0));       // false
+
+- Rules for == : 
+same type are compared directly;
+
+  console.log(10 == 10);       // true
+  console.log("hi" == "hi");   // true
+  console.log(true == false); // false
+
+in string and number, string is converted to a no; 
+
+  console.log("10" == 10);   // true
+  console.log("10" === 10);  // false
+
+  console.log(Number("") == 0);      // true
+  console.log("  " == 0);    // true
+  console.log("abc" == 0);   // false
+
+in boolean comparison with other data types, boolean is converted to a number first
+
+  console.log(true == 1);     // true
+  console.log(false == 0);    // true
+  console.log(true == "1");   // true
+  console.log(false == "");   // true
+
+null and undefined are imp exception cases
+
+  console.log(null == undefined);  // true
+  console.log(null === undefined); // false
+
+  console.log(null == 0);  // false
+  console.log(undefined == 0); // false
+
+  console.log(null > 0);  // false
+  console.log(null == 0); // false
+  console.log(null >= 0); // true
+
+when object compared with primitive, object converted to primitive first
+
+  console.log([] == 0);       // true
+  console.log([] == "");      // true
+  console.log([1] == 1);      // true
+  console.log([1, 2] == "1,2"); // true
+  console.log({} == "[object Object]"); // false
+
+  String([]);       // ""
+  String([1]);      // "1"
+  String([1, 2]);   // "1,2"
+
+
+- Truthy and falsy values
+
+following are common falsy values;
+
+  Value   Boolean conversion
+  false     false 
+  0         false 
+  -0        false 
+  0n        false 
+  ""        false 
+  null      false 
+  undefined false 
+  NaN       false
+
+almost everything else is true incldg empty array and objects
+
+  console.log(Boolean([]));     // true
+  console.log(Boolean({}));     // true
+  console.log(Boolean("0"));    // true
+  console.log(Boolean("false"));// true
+  console.log(Boolean(" "));    // true
+
+- NaN <- special case
+
+console.log(typeof NaN); // "number"
+
+  console.log(NaN === NaN); // false
+  console.log(NaN == NaN);  // false
+  console.log(NaN > 0);     // false
+  console.log(NaN < 0);     // false
+
+  console.log(Number.isNaN(NaN)); // true
+  console.log(Number.isNaN("abc")); // false
+
+
+- Object.is() is a static js method that determines whether two values are the exact same value. It returns a boolean (true or false) and behaves almost identically to the strict equality operator (===), but with two key differences regarding NaN and signed zeros (+0 / -0)
+
+  Object.is(NaN, NaN)   true          Special NaN handling
+  0 === -0              true          Strict equality treats them as equal 
+  Object.is(0, -0)      false         Distinguishes positive and negative zero
+
+
+# Shallow and deep copy
+
+1) shallow copy - copies only the top lvl properties; same memory references is still shared by original and copy for nested objects and arrays
+
+  const original = {
+    name: "Amit",
+    address: {
+      city: "Mumbai"
+    }
+  };
+
+  const copy = { ...original }; // Shallow copy
+
+  copy.name = "Rahul";
+  copy.address.city = "Pune";
+
+  console.log(original.name);         // "Amit"
+  console.log(original.address.city); // "Pune"         // bcoz is a nested object
+
+common ways to create shallow copy: 
+
+  const copy1 = { ...original };            // Object spread
+  const copy2 = Object.assign({}, original); // Object.assign
+  const copy3 = [...originalArray];          // Array spread
+  const copy4 = originalArray.slice();       // Array slice
+
+however reassignments bring in differences
+
+  const a = { nested: { x: 1 } };
+  const b = { ...a };
+
+  // Reassignment
+  b.nested = { x: 2 };
+  console.log(a.nested.x); // 1
+
+  // Nested mutation
+  b.nested.x = 3;
+  console.log(a.nested.x);  // 1 (still 1 after the reassignment above)  // initially both obj shared same nested object but 
+                            // b.nested = { x: 2 } replaced the reference in b with a new obj
+
+2) deep copy - recursively duplicates every lvl of the object thus creating entirely indpdt duplicate tree in memory ensurg mutations to new obj never impacts the og; 
+
+  const original = {
+    name: "Amit",
+    address: {
+      city: "Mumbai"
+    }
+  };
+
+  const copy = structuredClone(original);
+
+  copy.name = "Rahul";
+  copy.address.city = "Pune";
+
+  console.log(original.name);         // "Amit"
+  console.log(original.address.city); // "Mumbai"
+
+  console.log(copy.name);             // "Rahul"
+  console.log(copy.address.city);     // "Pune"
+
+deepclone() is a modern js method, json.parse(json.stringify(object)) was used for breaking all original references however had tripwires bcoz worked only on data type supported by json std(primitives,structured data types) and drops properties set to undefined,symbol,f(n),date,map,set,bigInt
+
+const a = { x: 1 };
+const b = a;          // assigning an obj directly is not considered shallow copy; here a and b refer to the same object
+
+b.x = 2;
+
+console.log(a.x); // 2
+
+
+# Destructuring
+
+- syntax introduced in ES6 that allows to unpack values from arrays or properties from objects directly into distinct variables
+
+1) array destructuring - done based on index
+
+- const nums = [10, 20, 30];    
+
+  const [a, b, c] = nums;       // can skip elements by [a, ,c], this skips 2nd element
+
+  console.log(a); // 10
+  console.log(b); // 20   
+  console.log(c); // 30
+
+- const [a, b, c] = [1, 2];
+
+  console.log(a, b, c);         // 1 2 undefined
+
+
+- const nums = [10];            // default value - acts as fallback mechanism that initializes a var if correspondg item in array
+
+  const [a, b = 100] = nums;    // is undefined or missing
+
+  console.log(a); // 10
+  console.log(b); // 100
+
+
+  const [x = 5] = [undefined];
+  console.log(x); // 5
+
+  const { a } = null            // typerror
+
+  const [y = 5] = [null];       // null doesnt trigger default value
+  console.log(y); // null
+
+- const nums = [1, 2, 3, 4, 5];
+
+  const [first, second, ...rest] = nums;        // rest syntax must be the last element in the destructurg pattern
+
+  console.log(first);  // 1
+  console.log(second); // 2
+  console.log(rest);   // [3, 4, 5]
+
+- swapping values, [a,b] = [b,a]
+
+2) object destructurg - extracts properties by property name
+
+  const user = {
+    name: "Aman",
+    age: 23,
+    role: "Developer"
+  };
+
+  const { name, role } = user;            // order doesnt matter
+
+  console.log(name); // Aman
+  console.log(role); // Developer
+
+
+- const user = {                      // extract name and store it in a variable
+    name: "Aman",
+    age: 23
+  };
+
+  const { name: userName } = user;
+
+  console.log(userName); // Aman      // username is a local var and name is obj property; calling name would return referenceError as it isnt local var
+
+- const user = { name: "Aman" };
+
+  const { age } = user;
+
+  console.log(age);                   // undefined; bcoz obj property doesnt exist
+
+
+- const user = {
+    name: "Aman",                     
+    age: 23
+  };
+
+  const { city = "Mumbai" } = user;   // default value rule applies; even here, null doesnt trigger default value
+
+  console.log(city); // Mumbai
+
+
+- const user = {
+    name: "Aman",
+    age: 23,
+    city: "Mumbai",
+    role: "Developer"
+  };
+
+  const { name, ...others } = user;         // collects all properties that werent extracted
+
+  console.log(name);
+  // "Aman"
+
+  console.log(others);
+  // { age: 23, city: "Mumbai", role: "Developer" }
+
+- const user = {
+    name: "Aman",
+    address: {
+      city: "Mumbai",
+      pincode: 400001
+    }
+  };
+
+  const {
+    address: { city }
+  } = user;
+
+  console.log(city); // Mumbai
+
+  const {
+    address,
+    address: { city }
+  } = user;
+
+  console.log(address); // { city: "Mumbai", pincode: 400001 }
+  console.log(city);    // "Mumbai"
+
+  const data = {
+    users: [
+      { name: "Aman" },
+      { name: "Priya" }
+    ]
+  };
+
+  const {
+    users: [, { name }]
+  } = data;
+
+  console.log(name); // Priya
+
+- if assigning to existg var using object destrurg, () needed; however arrays are simple - let x,y; [x,y] = [10,20]; c.log(a) = 10;
+
+  let a, b;
+
+  ({ a, b } = { a: 10, b: 20 });
+
+  console.log(a, b); // 10 20
+
+
+- destructurg in f(n) parameters
+
+function greet({ name = "Guest" } = {}) {         // = {} allows the function to be called without an argument; w/o it, calling greet() would throw
+  console.log(`Hello, ${name}`);                  // error when destructurg the missing argument
+}
+
+greet({ name: "Aman" }); // Hello, Aman
+greet({});               // Hello, Guest
+greet();                 // Hello, Guest
+
+
+- can use in loops. eg. for(const [u,v] of graph[node])
+
+
+# Promises and Async/await
+
+- js uses single threaded event loop to execute code. if an op takes time, rest of app may become unresponses in its wait thus async js is imp
+
+console.log("Start");
+
+setTimeout(() => {
+  console.log("Data received");
+}, 2000);
+
+console.log("End");
+
+o/p:
+Start
+End             // setTimeout schedules a callback to run later; js continues executg remaing code instead of waiting for 2000ms; this is async behavior
+Data received
+
+thus js can handle async ops w/o blocking the main thread
+
+1) Promise - js object acting as placeholder for the eventual outcome of an async op; a settled promise is either fulfilled or rejected and its state doesnt change again
