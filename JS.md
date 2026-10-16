@@ -714,3 +714,284 @@ Data received
 thus js can handle async ops w/o blocking the main thread
 
 1) Promise - js object acting as placeholder for the eventual outcome of an async op; a settled promise is either fulfilled or rejected and its state doesnt change again
+
+  const myPromise = new Promise((resolve, reject) => {
+    let success = true;                         // Simulating a condition
+
+    if (success) {
+      resolve("The operation was successful!"); // Triggers .then()
+    } else {
+      reject("Something went wrong.");          // Triggers .catch()
+    }
+  });
+
+  // Consuming the Promise
+  myPromise
+    .then((result) => {
+      console.log(result);            // Output: "The operation was successful!"
+    })
+    .catch((error) => {
+      console.error(error);           // Output if success was false: "Something went wrong."
+    })
+    .finally(() => {                  // runs after promise settles regardless of success or failure
+      console.log("Operation completed");
+    });
+
+- Promise chaining - used to execute series of async ops sequentially; involves use of .then, catch, finally. everytime anyone of these is called, it creates and returns a brand new promise
+
+  const initialPromise = new Promise((resolve) => {
+    resolve(5); 
+  });
+
+  initialPromise
+    .then((number) => {
+      console.log(number); // Output: 5
+      return number * 2;   // Returns 10 (automatically wrapped in a promise)
+    })
+    .then((number) => {
+      console.log(number); // Output: 10
+      return number + 3;   // Returns 13
+    })
+    .then((finalResult) => {
+      console.log(finalResult); // Output: 13
+    });
+
+
+  // Simulated API functions returning promises
+  function getUser(userId) {
+    return new Promise((resolve) => {
+      setTimeout(() => resolve({ id: userId, name: "Alice" }), 1000);
+    });
+  }
+
+  function getOrders(username) {
+    return new Promise((resolve) => {
+      setTimeout(() => resolve(["Order #101", "Order #102"]), 1000);
+    });
+  }
+
+  // Chaining the asynchronous actions
+  getUser(42)
+    .then((user) => {
+      console.log(`User fetched: ${user.name}`);
+      // Returning a completely new Promise
+      return getOrders(user.name);                    // acts as i/p for the nex.next() callback
+    })
+    .then((orders) => {
+      console.log(`Orders fetched:`, orders);
+    })
+    .catch((error) => {
+      console.error("An error occurred somewhere in the chain:", error);
+    });
+
+
+  // returning a promise
+  Promise.resolve(5)
+    .then((num) => {
+      return Promise.resolve(num * 2);          // if dont write return, first callback returns undefined
+    })
+    .then((num) => {
+      console.log(num);                         // 10
+    });
+
+
+- async/await introduced in ES8, acts as a syntactic sugar built on promise and helps make async code look and read like sync code; .next() can become deeply nested if many operations to perform
+
+  // with .then()
+  function getData() {
+    return fetch("https://jsonplaceholder.typicode.com/users/1")
+      .then((response) => response.json())
+      .then((user) => {
+        console.log(user.name);
+        return user;
+      });
+  }
+
+  // with async/await
+  async function getData() {
+    const response = await fetch(
+      "https://jsonplaceholder.typicode.com/users/1"
+    );                                                        // looks like sequential code
+
+    const user = await response.json();
+
+    console.log(user.name);
+    return user;
+  }
+
+- async forces the f(n) to always return a promise
+
+// A regular async function
+async function greet() {
+  return "Hello!"; 
+}
+
+// Calling it returns a Promise, not the string directly; thus we cant simply console.log(greet()) <- would return: Promise { 'Hello!' }
+greet().then(value => console.log(value));          // "Hello!"
+
+- await is used to pause execn of async f(n) until promise settles; it pulls the final resolved value directly out of the promise; it pauses the execn of only its surrounding async f(n) and remaing scripts can still be executed by js; 
+
+- using a throw statement in catch block is called re-throwing an error; we re-throw an error when you want to intercept it locally to perform an action, but still want the application to handle or acknowledge the crash further up the call stack
+
+  async function fetchUserData() {
+    try {
+      return await api.get('/user');
+    } catch (error) {
+      logErrorToTelemetry(error); // 1. Record the issue locally
+      throw error;                // 2. Re-throw so the UI component knows it failed
+    }
+  }
+
+- parallel promise execution helps save time; performed using promise.all() to execute multiple async ops concurrently; takes an iterable as i/p and returns a single combined promise; if even a single task fails, entire op aborts immdtly despite initial tasks may have succeeded. however Promise.all() does not cancel the other operations when one rejects and the aggregate Promise rejects, but other operations may continue running. eg. if last fetch fails but initial 2 were tasks for db write, then they keep working in bg thus promise.all() has no power to rollback; thus we can use abortController() in the catch block which allows to abort async ops(const controller = new AbortController(); catch{ controller.abort() })
+
+async function loadData() {
+  const profile = await fetchProfile();               // 1st profile is fetched then only our code moves to fetch notifications
+  const notifications = await fetchNotifications();
+
+  return { profile, notifications };
+}
+
+async function loadData() {
+  const [profile, notifications] = await Promise.all([
+    fetchProfile(),
+    fetchNotifications()
+  ]);
+
+  return { profile, notifications };
+}
+
+Other promise methods:
+Promise.allSettled([...]) Waits for every input to settle and reports each outcome 
+Promise.race([...])       Settles with the first input that settles, whether fulfilled or rejected 
+Promise.any([...])        Fulfills with the first fulfillment; rejects with AggregateError if all inputs reject
+
+  function delay(ms) {
+    return new Promise((resolve) => {
+      setTimeout(resolve, ms);
+    });
+  }
+
+  async function main() {
+    console.log("Start");
+    await delay(1000);
+    console.log("After 1 second");
+  }
+
+  main();
+
+
+# JS execn model(event loop (call stack, microtask vs macrotask))
+
+- since js is a single threaded lang, event loop is a mechanism that coordinates the execution of synchronous JavaScript, queued callbacks, and asynchronous tasks, allowing js to handle asynchronous operations without blocking the main thread while those operations are pending
+
+1) call stack - db that js uses to keep track of f(n) execn; follows lifo(bcz stack); 
+
+function greet() {              
+  console.log("Hello");     
+}
+
+function start() {
+  greet();
+}
+
+start();
+
+call stack changes like: start() is called and added to stack; greet() added on top of start() and is executed while start is paused; once greet finished and removed from stack then start() is removed from the stack
+
+2) js engine - is the s/w resp for parsing and managing execn contexts(refer to te env in which js code runs. eg. global or function env)
+
+3) host API - extrnl tools and interfaces provided by the env(host) running the code; allows js to interact with browser and device hardware
+
+4) web api - type of host api provided by web browsers; expose f(n)alities like dom api(document.getElementById), timeout, localStorage
+
+When code triggers web api, js engine offloads the task of api execn to browser and moves on to next loc; browser handles req outside main js thread and once finished drops the result into a __callback/task/macrotask queue__ which is later grabbed by event loop and pushed back into js when call stack is empty
+
+console.log("A");
+
+setTimeout(() => {
+  console.log("B");
+}, 0);
+
+console.log("C");             // o/p order - A C B
+
+5) microtask queue - stores high priority async callbacks; event loop completely drains the microtask queue before picking up even a single task from the macrotask queue; common tasks offloaded here include promise, queueMicrotask()
+
+console.log("A");
+
+Promise.resolve().then(() => {          // though promise already fulfilled, .then handler is scheduled as a microtask
+  console.log("B");
+});
+
+console.log("C");                       // o/p = A C B
+
+6) event loop - coordinates the execution of queued work; constantly checks if the Call Stack is empty. When it is, it first drains the entire Microtask Queue, handling things like Promises, and then picks a single Macrotask from the Callback Queue—like a setTimeout—pushing it onto the stack to run
+
+console.log("1. Start");
+
+setTimeout(() => {
+  console.log("2. Timeout);
+}, 0);
+
+Promise.resolve().then(() => {
+  console.log("3. Promise");
+});
+
+console.log("4. End");
+
+o/p: 
+
+1. Start
+4. End
+3. Promise (Microtask)
+2. Timeout (Macrotask)
+
+
+# DOM
+
+DOM is a programming interface that represents an HTML document as a tree of objects, allowing JavaScript to read and manipulate the page's structure, content, and styles
+
+by typing html, we create a blueprint which is sent to the browser; browser parses the html to build a live dom tree; js performs crud ops on this dom tree using DOM api(getElementById, addEventListener()); these changes are made to the tree but html remains as it is; 
+
+- DOM is broader concept and interface; refers to the set of rules and objects(like document,element) provided by the browser; DOM tree is the actual hierarchical structure created by that interface
+
+dom element - live js object that represents a physical HTML tag on a web page within the browser's memory; common dom elements:
+
+
+  document.getElementById("title");               // Select by ID
+
+  document.querySelector(".card");                // Select the first matching CSS selector
+
+  document.querySelectorAll(".card");             // Select all matching CSS selectors; returns nodelist of all matching elements; doesnt automatically
+                                                  // update when dom changes
+
+  document.getElementsByClassName("card");        // Select elements by class name; returns live html collections - reflects dom changes automatically
+
+  document.getElementsByTagName("p");             // Select elements by tag name
+
+- DOM modifications
+
+  const heading = document.querySelector("h1");
+
+  // Change text
+  heading.textContent = "Hello";                              // textContent treats the assigned value as text
+
+  // Change HTML content
+  heading.innerHTML = "<span>Hello</span>";                   // innerhtml parses assigned value as html
+
+  // Change CSS
+  heading.style.color = "red";
+
+  // Add/remove CSS classes
+  heading.classList.add("active");
+  heading.classList.remove("hidden");
+  heading.classList.toggle("active");
+
+  // Create and append an element
+  const p = document.createElement("p");
+  p.textContent = "New paragraph";
+  document.body.appendChild(p);
+
+  // Remove an element
+  p.remove();
+
+  - DOM events - signals dispatched by browser to notify the code of some interesting changes that may affect code of execn; like click, i/p, change, submit, keydown, scroll; allow js to listen for interactions and execute code dynamically using __event listeners__
