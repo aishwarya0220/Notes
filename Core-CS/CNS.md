@@ -79,4 +79,21 @@ defences include: csrf tokens - are secretly embedded to the trusted sites. for 
 
 defences: use parameterized queries thus treating user i/p strictly as data(thus ORMs prevent sqli tho bad code may still make it vulnerable); app's db be accorded least privilege in terms of permissions thus reducg potential dmg; validate i/p accordg to expect types(length, range, formats) helps enforce business rules and reject invalid data
 
-4) CORS - browser-enforced mechanism that operates thru http headers which allows a sv to permit a webpage from one origin to access resources from a diff origin; exists bcoz browsers by default block such req to protect user data; common use cases include api access, loading external web fonts, textures; condtns like cookie policies still apply
+4) CORS - browser-enforced mechanism that operates thru http headers which allows a sv to permit a webpage from one origin to access resources from a diff origin; exists bcoz browsers(follow a same-origin policy) by default block such req to protect user data; common use cases include api access, loading external web fonts, textures; condtns like cookie policies still apply; an origin consists of protocol(http), host(domain/ip), port(3000,etc) and two urls have same origin if all 3 match. http://example.com/a & http://example.com/b have some origin bcoz diff paths dont make origin diff; cors allows servers to explicitly list out permitted origins to read its responses thus barring malicious js from diff website to access sensitive server responses
+
+    Header                                      Purpose 
+Access-Control-Allow-Origin             Specifies which origin may read the response 
+Access-Control-Allow-Methods            Specifies permitted methods for preflighted requests 
+Access-Control-Allow-Headers            Specifies which request headers are allowed 
+Access-Control-Allow-Credentials        Allows credentialed cross-origin access 
+Access-Control-Expose-Headers           Allows JavaScript to read additional response headers 
+Origin                                  Request header identifying the requesting origin 
+Access-Control-Request-Method           Preflight header describing the intended method 
+Access-Control-Request-Headers          Preflight header listing intended non-safelisted headers
+
+browser sends preflight(is an OPTIONS req) req when cross-origin req doesnt qualify as cors safelisted req; usually req with put, json content(applicatn/json is not a cors safelisted content type) and authorizn header are sent as a preflight which is verified by sv and then real req is shared accordingly; however not every req triggers a preflight. normal get can be sent w/o one;
+'my api works in postman but fails in browser':
+- The most common culprit is Cross-Origin Resource Sharing (CORS). I open Browser DevTools, look at the Console and Network tabs, and check if the browser blocked the request because the backend server lacks the proper Access-Control-Allow-Origin headers;
+- Verify Missing Headers or Payloads: Postman automatically generates headers like Content-Type: application/json. I inspect the Network tab to ensure the frontend code is explicitly sending the correct content type headers and authentication tokens (like Authorization: Bearer <token>); 
+- Inspect Cookie and Session Security: If the API relies on sessions, Postman handles cookies easily, but browsers restrict cross-domain cookies unless the backend sets SameSite=None; Secure and the frontend request enables credentials: 'include'
+- If I am still stuck, I 'Copy as cURL' directly from the browser's Network tab and import it into Postman to isolate whether the issue is the network layer or the code payload itself; "Copy as cURL" is a built-in browser developer tool feature that converts an active network request—including its URL, headers, cookies, and data payloads—into a command-line string. This allows you to replay, test, or debug the exact request inside your terminal or API clients like Postman

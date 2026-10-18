@@ -994,4 +994,57 @@ dom element - live js object that represents a physical HTML tag on a web page w
   // Remove an element
   p.remove();
 
-  - DOM events - signals dispatched by browser to notify the code of some interesting changes that may affect code of execn; like click, i/p, change, submit, keydown, scroll; allow js to listen for interactions and execute code dynamically using __event listeners__
+- DOM events - signals dispatched by browser to notify the code of some interesting changes that may affect code of execn; like click, i/p, change, submit, keydown, scroll; allow js to listen for interactions and execute code dynamically using __event listeners__; previously, inline handlers(<button onclick="handleClick()">Click</button>) were used b4 eventListeners. however not a good practice as mixes js into html markup, multiple listeners are not supported; 
+
+  const button = document.querySelector("#btn");
+
+  button.addEventListener("click", function (event) {
+    console.log("Button clicked!");
+    console.log(event);
+  });
+
+some event handler properties:
+
+event.target                The element where the event originated 
+event.currentTarget         element which is handling the current event 
+event.type                  Event name, such as "click" 
+event.key                   Keyboard key for keyboard events 
+event.preventDefault()      Prevents the browser's default action, if cancelable 
+event.stopPropagation()     Stops further propagation of the event
+
+- event propagatn - order in which event handlers trigger as an event travels thru the dom tree; event goes thru 3 phases - 
+1) trickling(capturing) - event starts from root of tree and and trickles down capturing listeners and can execute them if pass true or { capture: true } in addEventListener param; 
+2) target phase - event reaches where action originated; executes listeners in the order specified; 
+3) bubbling phase - after target executes its listeners, event moves upwards to root and in b/w executes executes listener attached to its ancestors(<div>/<body>); assctd with event delegation
+
+# Event delegation
+
+techq in js where attach a single event listener to the parent element instead of attaching separate listener to each child element; in such case, the child may be the target but parent is the currentTarget
+
+html:
+  <ul id="fruits">
+    <li>Apple</li>
+    <li>Banana</li>
+    <li>Orange</li>
+  </ul>
+
+js:
+  const fruits = document.querySelector("#fruits");
+
+  fruits.addEventListener("click", (event) => {
+    if (event.target.matches("li")) {                 // li is the parent
+      console.log(event.target.textContent);
+    }
+  });
+
+  what if child contains another element?  <li><span>Apple</span></li>
+
+  if use if (event.target.matches("li")), here event.target is the span not li thus cndtn fails, thus we use closest() 
+
+  list.addEventListener("click", (event) => {
+    const item = event.target.closest("li");    // closest("li") searches the clicked element and its ancestors for the nearest matching <li>
+
+    if (item && list.contains(item)) {
+      console.log("Clicked:", item.textContent);
+    }
+  });
