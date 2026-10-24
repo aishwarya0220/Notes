@@ -1048,3 +1048,145 @@ js:
       console.log("Clicked:", item.textContent);
     }
   });
+
+
+# Implementation from scratch
+
+1) Debounce - technique that delays the execution of a function until a specified amount of time has passed since it was last triggered; eg. autocomplete hits api req for every word typed. thus we add a short timer for every action by the user after which api req is made. if another action made b4 timeout expires, the timer is reset back to default value again
+
+  let timer;                      // core mechanism behind debounce - setTimeout, clearTimeout and closure(timer variable)
+
+  function search() {             
+    clearTimeout(timer);          // clears timeout of previous timer
+
+    timer = setTimeout(() => {    // starts a new timer
+      console.log("Searching...");
+    }, 500);
+  }
+
+  
+  function debounce(fn, delay) {  // implement this in an interview
+    let timer;
+
+    return function (...args) {
+      clearTimeout(timer);
+
+      timer = setTimeout(() => {
+        fn(...args);
+      }, delay);
+    };
+  }
+
+
+  const log = debounce((value) => {
+    console.log(value);
+  }, 500);
+
+  log("A"); // at 0 ms
+  log("B"); // at 200 ms
+  log("C"); // at 400 ms        // o/p will return only C(that too after 900ms; bcoz timer of A and B were cancelled)
+
+
+  function searchAPI(query) {
+    console.log("Searching API for:", query);   // templates to replicate api calls
+  }
+
+  const debouncedSearch = debounce(searchAPI, 500);
+
+
+2) Throttling - performance-optimization technique that limits how many times a function or process can execute over a fixed period of time; 
+
+  function throttle(fn, delay) {
+    let lastCall = 0;
+
+    return function (...args) {   // 
+      const now = Date.now();     // 
+
+      if (now - lastTime >= delay) {      // check if enough time has passed since the last execution
+        lastCall = now;
+        fn(...args);
+      }
+    };
+  }
+
+thus we can do 
+
+  function handleClick() {
+    console.log("Button clicked!");
+  }
+
+  const throttledClick = throttle(handleClick, 3000);
+
+
+this is a _leading only throttle_ - f(n) executes immdtly upon 1st trigger and all subsequent calls are ignored until specified time delay has elapsed; its counterpart is 
+- trailing only throttle: function doesnt execute immdtly, instead executes at end of waiting interval using most recent call's argument. eg. 1st call made at 0th sec and delay begins for 3sec. in this period, call 1 made at 1sec and 2 @ 2sec. after delay elapses, f(n) executes for call 2;
+
+3) Promise.all() - results are preserved in input order(and not completion order) despite adding timeouts
+
+- // Simulating API calls
+  const fetchUser = () => new Promise(res => setTimeout(() => res({ id: 1, name: 'Alice' }), 1000));
+  const fetchPosts = () => new Promise(res => setTimeout(() => res(['Post 1', 'Post 2']), 1500));
+  const fetchStats = () => new Promise(res => setTimeout(() => res({ views: 450 }), 500));
+
+  async function getDashboardData() {             // async and awit method
+    try {
+      console.log("Fetching all data concurrently...");
+      
+      // All requests run in parallel instead of waiting sequentially
+      const [user, posts, stats] = await Promise.all([
+        fetchUser(),
+        fetchPosts(),
+        fetchStats()
+      ]);
+
+      console.log("User:", user);
+      console.log("Posts:", posts);
+      console.log("Stats:", stats);
+    } catch (error) {
+      console.error("One of the requests failed:", error);
+    }
+  }
+
+  getDashboardData();
+
+
+- const p1 = Promise.resolve("A");        // old .then method
+  const p2 = Promise.resolve("B");
+  const p3 = Promise.resolve("C");
+
+  Promise.all([p1, p2, p3])
+    .then((results) => {
+      console.log(results);
+    });
+
+
+
+  function myPromiseAll(promises) {         // implement promise.all without using promise.all
+    return new Promise((resolve, reject) => {
+      const results = new Array(promises.length);
+      let completed = 0;
+
+      if (promises.length === 0) {
+        resolve([]);
+        return;
+      }
+
+      promises.forEach((promise, index) => {
+        Promise.resolve(promise).then(
+          (value) => {
+            results[index] = value;
+            completed++;
+
+            if (completed === promises.length) {
+              resolve(results);
+            }
+          },
+          reject
+        );
+      });
+    });
+  }
+
+4) polyfill - is a piece of code (usually JavaScript) that implements a modern web feature in older browsers or environments that do not support it natively; didnt write code as low roi; just know the concept
+
+5) currying - transforms a function that takes multiple arguments into a sequence of functions, each taking one argument at a time
