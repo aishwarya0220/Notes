@@ -1,3 +1,7 @@
+# What is JS?
+
+programming language that enables to create dynamically updating content, control multimedia, make web pages interactive.
+
 # Scope 
  
 determines where a variable can be accessed.
@@ -882,7 +886,7 @@ Promise.any([...])        Fulfills with the first fulfillment; rejects with Aggr
 
 # JS execn model(event loop (call stack, microtask vs macrotask))
 
-- since js is a single threaded lang, event loop is a mechanism that coordinates the execution of synchronous JavaScript, queued callbacks, and asynchronous tasks, allowing js to handle asynchronous operations without blocking the main thread while those operations are pending
+- since js is a single threaded lang, event loop is a mechanism that coordinates the execution of synchronous JavaScript, queued callbacks, and asynchronous tasks, allowing js to handle asynchronous operations without blocking the main thread while those operations are pending; this event loop is built into its runtime env and not part of the language syntax itself
 
 1) call stack - db that js uses to keep track of f(n) execn; follows lifo(bcz stack); 
 
