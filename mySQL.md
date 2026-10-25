@@ -18,3 +18,13 @@ WITH cte_name AS (
 -- The main query that uses the CTE
 SELECT * 
 FROM cte_name;
+
+- Sequence of commands: 
+
+1. SELECT
+2. FROM
+3. WHERE (Filters raw rows before grouping)
+4. GROUP BY
+5. HAVING (Filters summary rows after grouping)
+6. ORDER BY (Sorts final results)
+7. LIMIT (Restricts output row count)
