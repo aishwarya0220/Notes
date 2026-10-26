@@ -18,6 +18,15 @@ keys help in identifying new items/updates and make sensible reconciliation dcsn
 
 # Controlled and uncontrolled components
 
-1) Controlled component - form element whose value is ctrld by react state using props(such as value) and event handlers(such as onChange) thus relying on react as its source of truth; adv include instant validatn of user i/p, conditional UI(disable submit btn), consistent data flow(thus ui in sync with app data)
+1) Controlled component - form element whose value is ctrld by react state using props(such as value(<input value={name}>)) and event handlers(such as onChange) thus relying on react as its source of truth; adv include instant validatn of user i/p, conditional UI(disable submit btn), consistent data flow(thus ui in sync with app data)
 
-2) Uncontrolled component - form element handled entirely by dom; instead of event handlers, we pull data directly from dom using useRef hook thus relying on DOM as its source of truth; typing into unctrld component doesnt automatically update react state
+2) Uncontrolled component - form element handled entirely by dom; instead of event handlers, we pull data directly from dom using useRef hook thus relying on DOM as its source of truth; typing into unctrld component doesnt automatically update react state rather react can set its initial value and read their current values when needed; can configure components as controlled or uncontrolled; uncontrolled are preferred bcoz less boilerplate(ctrld need useState -> bind a value prop -> attach onChange handler), avoid unnecessary re-renders or state overheads for simple interactions
+
+    function handleSubmit() {
+        alert("Name: " + nameRef.current.value);        // .current.value reads latest value when form is submitted
+    }
+
+    return (
+        <div>
+        <input ref={nameRef} placeholder="Enter your name" />
+        <button onClick={handleSubmit}>
