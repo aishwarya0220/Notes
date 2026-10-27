@@ -23,4 +23,8 @@ loose coupling; acts as a blueprint/contract and lists down the methods that mus
 
 # abstraction
 
-hiding complex internal implementn details and exposg only relevant, high lvl f(n)ality to outside world; 
+hiding complex internal implementn details and exposg only relevant, high lvl f(n)ality to outside world; implemented thru interfaces(eg. interface defines string as the default ds for exporting data like csv, json, xml), well designed api(which offers specific endpoints and dont expose the complexity behind), abstract classes: are similar to interfaces i.e provide blueprint but contain both abstract methods(each subclass has to implement as per config) and concrete methods(subclasses inherit them w/o defining or initializing) thus making them share behavior; 
+
+# inheritance
+
+allows child class to inherit properties and behaviors of parent class and adds new behavior/sometimes override them for providing different implementation thus enabling code reuse
