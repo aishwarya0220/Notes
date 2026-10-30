@@ -81,3 +81,11 @@ setTimeout() vs setImmediate() vs process.nextTick() which implements first? pro
     }, 0);
 
 - in the above case, timeout may never get chance to run bcoz each nextTick schedules another nextTick callback thus leading to event loop starvation
+
+# Non blocking I/O
+
+i/o = ops where our app commncts with something outside the cpu. eg. read file using fs, api, db query and are generally slow; 
+
+- blocking i/o: when i/o ops start, js execn waits till that op finishes and thread cant execute other js callbacks
+
+- non-blocking i/o: can initiate an I/O operation and continue executing other code without waiting for that operation to complete; node later handles its returned result using callbacks, promise or await; thus async await deal with high lvl language features and code structuring whereas non blocking i/o is rather about how OS i/o calls behave. still remaing.
