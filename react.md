@@ -1,8 +1,8 @@
 # Reconciliation
 
-is the process react uses to figure out what changed b/w two renders and determine minimum necessary updates to the dom; when component's state changes, react cr8s a virtual dom tree(lightweight JS object copy of real dom; fast to cr8) for that component and its childrens; this virtual dom is compared with previous virtual dom tree; the updates are decided by a diffing algo which works on 2 rules: if diff element types(eg. change from div to span/section), react builds a new component tree and replaces old with new; if element types remain same(div remains div and its className or text content changes) then react keeps the dom node and only updates the specific attributes and its parent renders again
+is the process react uses to figure out what changed b/w two renders and determine minimum necessary updates to the dom; when component's state changes, react cr8s a virtual dom tree(lightweight JS object copy of real dom; fast to cr8) for that component and its childrens; this virtual dom is compared with previous virtual dom tree; the updates are decided by a diffing algo which works on 2 rules: if diff element types(eg. change from div to span/section), react builds a new component tree and replaces old with new; if element types remain same(div remains div and its className or text content changes) then react keeps the dom node and only updates the specific attributes and its parent renders again; however virtual DOM is not always faster than direct DOM manipulation. Its main benefit is efficient and predictable UI update management
 
-- diffing algo issues with lists: it compares elements in lists by their positions; if a new element added to 0th idx of list and remaining elements remain in same order, it may update each dom node to 1 below its prev and thus cr8 new node for the previously last element, thus inefficient algo. this is worse if list contains imp state; thus we use 
+- diffing algo issues with lists: it compares elements in lists by their positions/keys; if a new element added to 0th idx of list and remaining elements remain in same order, it may update each dom node to 1 below its prev and thus cr8 new node for the previously last element, thus inefficient algo. this is worse if list contains imp state; thus we use
 - keys
     <ul>
     {users.map(user => (
@@ -13,6 +13,8 @@ is the process react uses to figure out what changed b/w two renders and determi
     </ul>
 
 keys help in identifying new items/updates and make sensible reconciliation dcsns; however must avoid using indexes as keys. if an element is removed, keys shift relative to data. eg if 0: Alice 1: Bob, then on removing alice, bob gets 0th key thus stable keys are preferred like a,b,some value
+
+the reason for such a bug is a simple tradeoff of diffing algo: comparing 2 trees is expensive thus the algo relies on assumptions for a O(n) tc and one of such assumptn is that developer provides key such that elements are stable across renders; thus the algo compares new and old tree looking purely at keys thus the ambiguous behavior
 
 - react.memo() - higher-order component (HOC) used to optimize performance by preventing unnecessary re-renders of a functional component when its parent re-renders(by default when parent component updates, all its children re-render automatically); works by wrapping child. re-renders only if its props change
 
@@ -131,3 +133,68 @@ series of stages a component goes through from the moment it is created and inse
 1) mounting: component cr8ed and inserted into dom; happens only once per component instance; eg. useeffect hook with empty dpdcy array
 2) updating: triggered when state/prop changes forcing ui to re-render; eg. useeffect with variables in its dpdcy array
 3) unmounting: when component removed from dom entirely; happens when user navigates to new page or closes modal; eg. cleanup f(n) returned in useeffect
+
+# Prop driling and context
+
+In a standard React application, data is passed top-down from parent to child via props. However, if a deeply nested child component needs data from a high-level ancestor, you have to pass that data through every single intermediate component—a painful problem known as prop drilling. Context solves this by acting as a "teleporter" for data; while context is the feature, the concept is implemented using context API which includes tools and components; mainly involves: createContext() – Creates a context, Provider – Provides data to child components, useContext() – Allows a component to access that data
+
+    import { createContext, useContext, useState } from 'react';
+
+    // 1. Create the Context
+    const ThemeContext = createContext();
+
+    export default function App() {
+    const [theme, setTheme] = useState('dark');
+
+    return (
+        // 2. Provide the Context to the tree
+        <ThemeContext.Provider value={theme}>
+        <Navbar />
+        </ThemeContext.Provider>
+    );
+    }
+
+    function Navbar() {
+    // Intermediate component doesn't need to pass the 'theme' prop!
+    return <Button />;
+    }
+
+    function Button() {
+    // 3. Consume the Context directly
+    const theme = useContext(ThemeContext);
+    return <button className={theme}>Click Me</button>;
+    }
+
+tradeoffs: Every time the Context value changes, all components consuming that context re-render; reduces reusability: component utilizing useContext becomes tightly coupled to that specific provider and cannot easily be used elsewhere
+
+- Redux is a centralised state mgt library to maintain a global container for data instead of managing data locally thus avoids prop drilling; offers methods to manage the application state and address state changes; though context and redux solve same problem of prop drilling, redux is more comprehensive state mgt soln: better for high freq modifications as component with the exact piece of data is re-rendered
+
+# Custom hooks
+
+- these are similar to js helper f(n)s i.e a reusable f(n) with logic to perform some operation. the difference is that they can hook into react's lifecycle using useState, etc; 
+
+    import { useState } from "react";
+
+    function useCounter() {
+    const [count, setCount] = useState(0);
+
+    function increment() {
+        setCount(prev => prev + 1);
+    }
+
+    return { count, increment };
+    }
+
+
+    function Counter() {
+    const { count, increment } = useCounter();
+
+    return (
+        <button onClick={increment}>
+        Count: {count}
+        </button>
+    );
+    }
+
+# Virtual DOM
+
