@@ -27,4 +27,22 @@ hiding complex internal implementn details and exposg only relevant, high lvl f(
 
 # inheritance
 
-allows child class to inherit properties and behaviors of parent class and adds new behavior/sometimes override them for providing different implementation thus enabling code reuse
+allows child class to inherit properties and behaviors of parent class and adds new behavior/sometimes override them for providing different implementation thus enabling code reuse; used when we have a 'is-a' rltnship. eg. car is a vehicle; when a class inherits from another class using the extends keyword, calling super() inside the subclass's constructor executes the initialization logic of the parent class, bringing in its properties and methods
+
+- types:
+1) single: one child extends one parent
+2) multi-lvl: child itself becomes parent; eg. vehicle -> car -> electric car
+3) hierarchical: multiple child extend same parent
+4) multiple inheritance: a child class extends more than one parent; leads to diamond problem(ElectricCar extends both Vehicle and Machine. Both Vehicle and Machine have a start() method. When you call electricCar.start(), which version runs? The one from Vehicle? The one from Machine? Both?); only c++ and python such inheritance directly; 
+
+# polymorphism
+
+allows a single function, method, or operator to behave differently depending on the object or data type it is working with; eg. the buttons of a remote are same i.e powerOn(), upArrow() but action performed dpds on device like tv, ac; 
+
+- forms:
+1) compile-time(method overloading): happens when have multiple methods with same name in a single class but with diff param list; compiler determines which version to call based on type, order of argument and the dcsn is made b4 program runs
+2) runtime(method overriding/dynamic dispatch): happens when child class overrides a method in its parent class and dcsn to call which is made at runtime based on the type of object; both interface and abstract classes enable polymorphism; 
+
+Use an interface when the implementing classes are fundamentally different but share a capability. Email, Invoice, and Report have nothing in common structurally, but they can all send()
+
+Use an abstract class when the implementing classes are a family with shared logic. All notifications need the same formatHeader() method, the same recipient and message fields, and the same constructor pattern. An abstract class provides all of that, plus the abstract send() that each child implements differently
