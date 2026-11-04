@@ -196,5 +196,201 @@ tradeoffs: Every time the Context value changes, all components consuming that c
     );
     }
 
-# Virtual DOM
+# Machine coding:
 
+1) Auto-complete: 
+
+
+import React, { useState } from "react";
+
+const fruits = [
+  "Apple",
+  "Apricot",
+  "Banana",
+  "Blueberry",
+  "Cherry",
+  "Grapes",
+  "Mango",
+  "Orange",
+  "Pineapple",
+];
+
+function Autocomplete() {
+  const [query, setQuery] = useState("");
+
+  const suggestions = fruits.filter((fruit) =>
+    fruit.toLowerCase().includes(query.toLowerCase())
+  );
+
+  return (
+    <div>
+      <input
+        type="text"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder="Search fruits..."
+      />
+
+      {query && (
+        <ul>
+          {suggestions.map((fruit) => (
+            <li
+              key={fruit}
+              onClick={() => setQuery(fruit)}
+            >
+              {fruit}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+export default Autocomplete;
+    
+
+- - few improvements:
+
+- show and hide dropdown
+
+    const [isOpen, setIsOpen] = useState(false);
+
+    <input
+    value={query}
+    onChange={(e) => {
+        setQuery(e.target.value);
+        setIsOpen(true);
+    }}
+    onFocus={() => setIsOpen(true)}
+    />
+
+    {isOpen && query && (
+    <ul>
+        {suggestions.map((fruit) => (
+        <li
+            key={fruit}
+            onClick={() => {
+            setQuery(fruit);
+            setIsOpen(false);           // dropdown closes after selection
+            }}
+        >
+            {fruit}
+        </li>
+        ))}
+    </ul>
+    )}
+
+- handle no results found
+
+    {isOpen && query && (
+    <ul>
+        {suggestions.length > 0 ? (
+        suggestions.map((fruit) => (
+            <li key={fruit} onClick={() => {
+            setQuery(fruit);
+            setIsOpen(false);
+            }}>
+            {fruit}
+            </li>
+        ))
+        ) : (
+        <li>No results found</li>
+        )}
+    </ul>
+    )}
+
+- click outside to close
+
+    import { useEffect, useRef } from "react";
+
+    const containerRef = useRef(null);
+
+    useEffect(() => {
+    function handleClickOutside(event) {
+        if (
+        containerRef.current &&
+        !containerRef.current.contains(event.target)
+        ) {
+        setIsOpen(false);
+        }
+    }
+
+    document.addEventListener("mousedown", handleClickOutside);
+
+    return () => {                              // wrap in a <div ref = {containerRef}> in input and dropdown return function
+        document.removeEventListener(
+        "mousedown",
+        handleClickOutside
+        );
+    };
+    }, []);
+
+- keyboard navigation:
+
+
+    const [activeIndex, setActiveIndex] = useState(-1);
+
+    function handleKeyDown(e) {
+    if (!isOpen) {
+        if (e.key === "ArrowDown") {
+        setIsOpen(true);
+        }
+        return;
+    }
+
+    if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setActiveIndex((prev) =>
+        (prev + 1) % suggestions.length
+        );
+    }
+
+    if (e.key === "ArrowUp") {
+        e.preventDefault();
+        setActiveIndex((prev) =>
+        prev <= 0 ? suggestions.length - 1 : prev - 1
+        );
+    }
+
+    if (e.key === "Enter" && activeIndex >= 0) {
+        setQuery(suggestions[activeIndex]);
+        setIsOpen(false);
+        setActiveIndex(-1);
+    }
+
+    if (e.key === "Escape") {
+        setIsOpen(false);
+        setActiveIndex(-1);
+    }
+    }
+
+
+<input onKeyDown={handleKeyDown} />         // logic attached using onKeyDown prop directly on input element
+
+
+- debounce component
+
+
+    import { useEffect, useState } from "react";
+
+    function useDebounce(value, delay) {
+    const [debouncedValue, setDebouncedValue] =
+        useState(value);
+
+    useEffect(() => {
+        const timer = setTimeout(() => {
+        setDebouncedValue(value);
+        }, delay);
+
+        return () => clearTimeout(timer);
+    }, [value, delay]);
+
+    return debouncedValue;
+    }
+
+1) Infinite scroll vs pagination
+
+- inf scroll: technique where new data automatically loads as the user scrolls toward the bottom of a page; when user is required to click a next button after reaching bottom, this is pagination.
+
+inf scroll is useful for content discovery applications where users continuously explore items. Pagination is better when users need structured navigation, direct access to specific pages, or control over the results they are viewing such as transaction histories
