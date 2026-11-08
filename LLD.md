@@ -19,11 +19,11 @@ loose coupling; acts as a blueprint/contract and lists down the methods that mus
 
 # encapsulation
 
-= data hiding + controlled access; is achieved by access modifiers(pvt, protected, public) and getters/setters(provide controlled access to the pvt/hidden data); eg. card number is masked as it is received and this masked card no is stored in the program. what if we need real card no for refund ops? in real world, refund,etc are dealt by a payment/txn id forwarded to the resp payment gateway which takes action
+= data hiding + controlled access; is achieved by access modifiers(pvt, protected, public) and getters/setters(provide controlled access to the pvt/hidden data); eg. card number is masked as it is received and this masked card no is stored in the program. what if we need real card no for refund ops? in real world, refund, etc are dealt by a payment/txn id forwarded to the resp payment gateway which takes action
 
 # abstraction
 
-hiding complex internal implementn details and exposg only relevant, high lvl f(n)ality to outside world; implemented thru interfaces(eg. interface defines string as the default ds for exporting data like csv, json, xml), well designed api(which offers specific endpoints and dont expose the complexity behind), abstract classes: are similar to interfaces i.e provide blueprint but contain both abstract methods(each subclass has to implement as per config) and concrete methods(subclasses inherit them w/o defining or initializing) thus making them share behavior; 
+hiding complex internal implementn details and exposg only relevant, high lvl f(n)ality to outside world; implemented thru interfaces(eg. interface defines string as the default ds for exporting data like csv, json, xml), well designed api(which offers specific endpoints and dont expose the complexity behind), abstract classes: are similar to interfaces i.e provide blueprint but contain both abstract methods(each subclass has to implement as per config) and concrete methods(subclasses inherit them w/o defining or initializing) thus making them share behavior
 
 # inheritance
 
