@@ -393,4 +393,259 @@ export default Autocomplete;
 
 - inf scroll: technique where new data automatically loads as the user scrolls toward the bottom of a page; when user is required to click a next button after reaching bottom, this is pagination.
 
-inf scroll is useful for content discovery applications where users continuously explore items. Pagination is better when users need structured navigation, direct access to specific pages, or control over the results they are viewing such as transaction histories
+inf scroll is useful for content discovery applications where users continuously explore items; can be implemented by intersection observer or scroll event. Pagination is better when users need structured navigation, direct access to specific pages, or control over the results they are viewing such as transaction histories;
+
+- issues of pagination: pogo-sticking problem(if pagination state not preserved, if user explore an opt on page 3 and clicks back they start again from page 1), small taps from touchscreen devices difficult to accurately hit 
+- adv of pagination: dom trees lightweight for specific page, footer accessblt, easier wayfinding and sharing(urls include query params like ?page=3 thus ez to bookmark)
+
+- issues of inf scroll: footer unreachable as buried by new content, if lose conncn or refresh then yanked back to the top, heavier dom bcoz unbounded growth(fix include virtualizn(dont keep every scrolled element in dom. render only items in currently visible viewport + a small buffer))
+-adv of inf scroll: users are highly engaged/immersed, effective for serendipitous consumption, mobile friendly by design
+
+alternatives include a load more button
+
+
+- simulating api: 
+
+const fetchPosts = async (page) => {
+    await new Promise(resolve => 
+        setTimeout(resolve, 1000)
+    )
+
+    const limit = 10
+    const totalPosts = 50
+
+    const start = (page - 1) * limit
+
+    const posts = Array.from(
+        { length: Math.min(limit, totalPosts - start) },
+        (_, index) => ({
+            id: start + index + 1,
+            title: `Post: ${start + index + 1}`
+        })
+    )
+
+    return {
+        posts,
+        hasMore: start + limit < totalPosts 
+    }
+}
+
+- cr8g loadMore f(n)
+
+const [posts, setPosts] = useState([]);
+const [page, setPage] = useState(1);
+const [loading, setLoading] = useState(false);
+const [hasMore, setHasMore] = useState(true);
+const [error, setError] = useState(null);
+
+const loadMore = async () => {
+    if(loading || !hasMore) return
+
+    setLoading(true)
+    setError(null)
+
+    try {
+        const data = await fetchPosts(page)
+
+        setPosts(prev => [...prev, ...data.posts])
+
+        setHasMore(data.hasMore)
+
+        setPage(prev => prev+1)
+    }catch{
+        setError("Failed to load posts")
+    }finally{
+        setLoading(false)
+    }
+}
+
+- Intersection observer
+
+const observerRef = useRef(null)
+
+const sentinelRef = useCallback(
+    node => {
+        if(observerRef.current) observerRef.current.disconnect()
+
+        if(!node) return
+
+        observerRef.current = new IntersectionObserver(
+            entries => {
+                if(entries[0].isIntersecting && hasMore && !isLoading){
+                    loadMore()
+                }
+            },
+            {
+                root: null,
+                rootMargin: "100px",
+                threshold: 0
+            }
+        )
+        observerRef.current.observe(node)
+    },
+    [loadMore, hasMore, isLoading]
+)
+
+
+- final code
+
+
+    import React, {
+    useState,
+    useEffect,
+    useRef,
+    useCallback
+    } from "react";
+
+    const fetchPosts = async (page) => {
+    await new Promise(resolve =>
+        setTimeout(resolve, 1000)
+    );
+
+    const limit = 10;
+    const totalPosts = 50;
+    const start = (page - 1) * limit;
+
+    const posts = Array.from(
+        { length: Math.min(limit, totalPosts - start) },
+        (_, i) => ({
+        id: start + i + 1,
+        title: `Post ${start + i + 1}`
+        })
+    );
+
+    return {
+        posts,
+        hasMore: start + limit < totalPosts
+    };
+    };
+
+    export default function InfiniteScroll() {
+    const [posts, setPosts] = useState([]);
+    const [loading, setLoading] = useState(false);
+    const [hasMore, setHasMore] = useState(true);
+    const [error, setError] = useState("");
+
+    const pageRef = useRef(1);
+    const loadingRef = useRef(false);
+    const observerRef = useRef(null);
+
+    const loadMore = useCallback(async () => {
+        if (loadingRef.current || !hasMore) return;
+
+        loadingRef.current = true;
+        setLoading(true);
+        setError("");
+
+        try {
+        const data = await fetchPosts(pageRef.current);
+
+        setPosts(prev => [...prev, ...data.posts]);
+
+        pageRef.current += 1;
+        setHasMore(data.hasMore);
+        } catch (err) {
+        setError("Something went wrong!");
+        } finally {
+        loadingRef.current = false;
+        setLoading(false);
+        }
+    }, [hasMore]);
+
+    // Initial API call
+    useEffect(() => {
+        loadMore();
+    }, [loadMore]);
+
+    // Intersection Observer
+    useEffect(() => {
+        const observer = new IntersectionObserver(
+        entries => {
+            if (entries[0].isIntersecting) {
+            loadMore();
+            }
+        },
+        {
+            root: null,
+            rootMargin: "100px",
+            threshold: 0
+        }
+        );
+
+        observerRef.current = observer;
+
+        const target = document.querySelector(
+        "#scroll-sentinel"
+        );
+
+        if (target) observer.observe(target);
+
+        return () => observer.disconnect();
+    }, [loadMore]);
+
+    return (
+        <div>
+        <h2>Infinite Posts</h2>
+
+        {posts.map(post => (
+            <div
+            key={post.id}
+            >
+            {post.title}
+            </div>
+        ))}
+
+        {error && (
+            <div>
+            {error}
+            <button onClick={loadMore}>
+                Retry
+            </button>
+            </div>
+        )}
+
+        {loading && <p>Loading...</p>}
+
+        {!hasMore && (
+            <p>No more posts!</p>
+        )}
+
+        <div
+            id="scroll-sentinel"
+            style={{ height: 20 }}
+        />
+        </div>
+    );
+    }
+
+
+- scroll event                          // can fire very frequently thus may need throttling or other optimizations
+
+    useEffect(() => {
+        const handleScroll = () => {
+            const {
+            scrollTop,
+            scrollHeight,
+            clientHeight
+            } = document.documentElement;
+
+            if (
+            scrollTop + clientHeight >=
+            scrollHeight - 100
+            ) {
+            loadMore();
+            }
+        };
+
+        window.addEventListener(
+            "scroll",
+            handleScroll
+        );
+
+        return () => {
+            window.removeEventListener(
+            "scroll",
+            handleScroll
+            );
+        };
+    }, [loadMore]);
