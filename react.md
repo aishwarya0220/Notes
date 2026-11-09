@@ -649,3 +649,118 @@ const sentinelRef = useCallback(
             );
         };
     }, [loadMore]);
+
+
+3) Carousel
+
+like a slideshow; users cycle thru multiple pieces of content(eg img) within a single space on a webpage
+
+Functional requirements: Display one slide at a time. Automatically move to the next slide every 3 seconds. Pause auto-play when the user clicks Pause. Resume auto-play when the user clicks Play. Previous and Next buttons. Loop back to the first slide after the last slide. Show current slide indicators (dots).
+
+
+    import { useState, useEffect } from "react"
+
+    const slides = [
+        {
+            id: 1,
+            title: "Welcome",
+            description: "Learn React by building projects"
+        },
+        {
+            id: 2,
+            title: "Build",
+            description: "Understand hooks and component design"
+        }
+    ]
+
+    function Carousel(){
+        const [currentIndex, setCurrentIndex] = useState(0)
+        const [isPlaying, setIsPlaying] = useState(true)
+
+        const totalSlides = slides.length
+
+        const nextSlide = () => {
+            setCurrentIndex((prevIndex) => 
+                (prevIndex + 1) % totalSlides
+            )
+        }
+
+        const prevSlide = () => {
+            setCurrentIndex((prevIndex) => 
+                (prevIndex - 1 + totalSlides) % totalSlides
+            )
+        }
+
+        const goToSlide = (index) => {
+            setCurrentIndex(index)
+        }
+
+        useEffect(() => {
+            if(!isPlaying || totalSlides <= 1) return
+
+            const timer = setInterval(() => {               // setInterval rp8dly executes after intervals whereas timeout executes once
+                setCurrentIndex((prevIndex) => 
+                    (prevIndex + 1) % totalSlides
+                )
+            }, 3000)
+
+            return () => clearInterval(timer)
+
+        }, [isPlaying, currentIndex, totalSlides])
+
+        if(totalSlides === 0){
+            return <p>No slldes available </p>;
+        }
+
+        const currentSlide = slides[currentIndex]
+
+        return (
+            <div className="Carousel">
+                <div className="slide">
+                    <h2>{currentSlide.title}</h2>
+                    <p>{currentSlide.description}</p>
+                </div>
+
+                <div className="controls">
+                    <button onClick={prevSlide}>
+                        Previous
+                    </button>
+
+                    <button onClick={() => setIsPlaying(!isPlaying)}>
+                        {isPlaying ? "Pause" : "Play"}
+                    </button>
+
+                    <button onClick={nextSlide}>
+                        Next
+                    </button>
+                </div>
+
+                <div className="indicators">
+                    {slides.map((slide, index) => (
+                        <button
+                            key='slide.id'
+                            className={currentIndex === index ? 'dot active' : 'dot'}
+                            onClick={goToSlide}
+                        />
+                    ))}
+
+                </div>
+            </div>
+        )
+    }
+
+
+4) dynamic/multi step form driven by json
+
+it is a ui whose structure, fields, validation rules, and flow are defined and rendered from a configuration file (written in JSON) rather than being hardcoded directly into the application's HTML or component code; instead of a developer manually writing <input> tags and state handlers for every single question, a client-side or server-side rendering engine reads a JSON schema and builds the form interactively at runtime
+
+its work is divided into several components:
+- progress bar: provides visual feedback regarding user's journey thru form sequence; 
+
+- step renderer: reads the array of steps defined in the JSON schema, figures out which step is currently active (based on form state), and renders the structural wrapper for that step. It also handles the injection of Next, Back, and Submit buttons
+
+- field renderer: iterates through the fields array provided by the current step. It checks the type property specified in the JSON and dynamically switch-cases or maps it to the corresponding UI element
+
+- validation: evaluates user inputs against defined business rules to ensure data integrity before allowing progression
+
+// code remaining
