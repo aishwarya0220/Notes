@@ -46,3 +46,15 @@ allows a single function, method, or operator to behave differently depending on
 Use an interface when the implementing classes are fundamentally different but share a capability. Email, Invoice, and Report have nothing in common structurally, but they can all send()
 
 Use an abstract class when the implementing classes are a family with shared logic. All notifications need the same formatHeader() method, the same recipient and message fields, and the same constructor pattern. An abstract class provides all of that, plus the abstract send() that each child implements differently
+
+# association
+
+represents reltnshp b/w 2 classes where one obj uses, communicates or references to another obj; assctd objs are loosely coupled and can exist idpdtly of each other and thus have own lifecycle; represented by solid line(---) in uml diagrams with optional arrowhead(for directn) and multiplicity labels at each end
+
+types: 
+1) directionality: simplex or duplex reference?; unidirectional(one class holds reference to other while other has no knowledge. eg. order obj uses paymentGateway but gateway has no references to order); bidirectional(duplex; team has list developers and developer knows which team it belongs to)
+2) multiplicity: defines how many instances of one class can be associated with instances of another class; one-to-one(user has exactly one profile and each profile belongs to one user); one-to-many(a project has many issues but each issue belong to one project); many-to-many(user can be member of many groups and a group can have many users)
+
+# aggregation
+
+models a container-container hierarchy/whole-part reltnshp where the whole contains ref to other obj and the obj can exist idpdtly(thus not tightly coupled); eg. a dept has professors. professors belong to dept but if dept is dissolved, professors continue to exist; represented by a hollow diamond

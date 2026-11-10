@@ -389,7 +389,7 @@ export default Autocomplete;
     return debouncedValue;
     }
 
-1) Infinite scroll vs pagination
+2) Infinite scroll vs pagination
 
 - inf scroll: technique where new data automatically loads as the user scrolls toward the bottom of a page; when user is required to click a next button after reaching bottom, this is pagination.
 
