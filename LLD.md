@@ -58,3 +58,5 @@ types:
 # aggregation
 
 models a container-container hierarchy/whole-part reltnshp where the whole contains ref to other obj and the obj can exist idpdtly(thus not tightly coupled); eg. a dept has professors. professors belong to dept but if dept is dissolved, professors continue to exist; represented by a hollow diamond
+
+// texts still left

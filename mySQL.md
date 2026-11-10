@@ -28,3 +28,22 @@ FROM cte_name;
 5. HAVING (Filters summary rows after grouping)
 6. ORDER BY (Sorts final results)
 7. LIMIT (Restricts output row count)
+
+
+- GROUP BY - group rows based on the value of columns; almost always paired with aggregate functions(like count(), sum, avg, max, min)
+
+- COALESCE - evaluates list of args from left to right and returns first non-null value; usually used to replace null with a specific value
+
+    COALESCE(argument1, argument2, ...., 0(non-null))
+
+- CASE WHEN - like an if-else condition followed by a result value with an END keyword at the last; else is optional; if cndtn not met and no else statemt then return null
+
+    CASE 
+        WHEN condition1 THEN result1
+        WHEN condition2 THEN result2
+        ELSE default_result
+    END
+
+- NULLIF - takes 2 args and compares them. if both args are equal, it returns null. if they're different then returns the first arg; common use cases are wrapping denominator in nullif which turns a 0 into null(dividg by null safely returns null instead of crash) or cleaning placeholder strings into null
+
+    NULLIF(expression1, expression2)
