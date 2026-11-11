@@ -1,3 +1,11 @@
+# What is react
+
+js library for building user interfaces; 
+
+# React architecture
+
+react follows a component based arch where ui is divided into reusable components; devs write UI using jsx which is transformed to js and cr8s react elements; it maintains an in-memory representn of UI and uses reconciliation algo to determine the changes when state/prop changes; uses fiber arch to organize rendering work, prioritize updates, and support concurrent rendering; rendering process has 2 phases: render phase(react calculates changes), commit phase(react applies those changes to actual dom); this arch makes ui develpt declarative, modular and efficient
+
 # Reconciliation
 
 is the process react uses to figure out what changed b/w two renders and determine minimum necessary updates to the dom; when component's state changes, react cr8s a virtual dom tree(lightweight JS object copy of real dom; fast to cr8) for that component and its childrens; this virtual dom is compared with previous virtual dom tree; the updates are decided by a diffing algo which works on 2 rules: if diff element types(eg. change from div to span/section), react builds a new component tree and replaces old with new; if element types remain same(div remains div and its className or text content changes) then react keeps the dom node and only updates the specific attributes and its parent renders again; however virtual DOM is not always faster than direct DOM manipulation. Its main benefit is efficient and predictable UI update management
@@ -763,4 +771,4 @@ its work is divided into several components:
 
 - validation: evaluates user inputs against defined business rules to ensure data integrity before allowing progression
 
-// code remaining
+// code remaining(skipped. dont think as relevant)

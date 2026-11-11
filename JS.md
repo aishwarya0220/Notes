@@ -2,6 +2,10 @@
 
 programming language that enables to create dynamically updating content, control multimedia, make web pages interactive.
 
+# JS architecture
+
+arch consists of js engine and runtime env; engine contains call stack which manages f(n) execn, a memory heap which stores obj and dynamically allocated data; async ops are performed by apis provided by runtime; once async ops are ready, their callbacks are scheduled to their specific queues; event loop coordinates these queues with call stack thus async ops performed w/o blocking main execn thread
+
 # Scope 
  
 determines where a variable can be accessed.
