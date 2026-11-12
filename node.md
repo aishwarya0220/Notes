@@ -88,4 +88,38 @@ i/o = ops where our app commncts with something outside the cpu. eg. read file u
 
 - blocking i/o: when i/o ops start, js execn waits till that op finishes and thread cant execute other js callbacks
 
-- non-blocking i/o: can initiate an I/O operation and continue executing other code without waiting for that operation to complete; node later handles its returned result using callbacks, promise or await; thus async await deal with high lvl language features and code structuring whereas non blocking i/o is rather about how OS i/o calls behave. still remaing.
+- non-blocking i/o: it is an operational model where main thread can initiate an I/O operation and continue executing other code without waiting for that operation to complete; node later handles its returned result using callbacks, promise or await; thus async await deal with high lvl language features and code structuring whereas non blocking i/o is rather about how OS i/o calls behave. still remaing.
+
+# streams and buffers
+
+1) buffer: is the temporary memory area used to store binary data; js handles strings and obj but node works with binary data like pdf, img, vids; buffer.length refers to bytes & not no of characters;
+
+2) streams: way of processing data chunk by chunk instead of loading the entire data into memory at once; a normal fs.readfile reads file w/o streams thus must use fs.createReadStream; types: readable stream(used to read data. eg. http req, fs.createReadStream), writable stream(used to write data. eg. http res, fs.createWriteStream), duplex stream(can read and write. eg. tcp sockets), transform stream(transforms data while reading and writing. eg. converting text to uppercase, encryption, zlib compression); streams often work with buffers because the chunks received from a stream are buffers by default
+
+3) piping: means connectg o/p of one stream to i/p of another stream(readStream.pipe(writeStream);); avoids loading entire file to memory again
+
+4) backpressure: when reading and writing being performed at same time on diff files(generally), reads are faster thus data piles up in memory queue for writes which slows down the syst; backpressure is the flow ctrl mechanism where slow data consumer signals a fast data producer to pause sending data until the consumer catches up; the issue is handled automatically by .pipe() and manually by .write()
+
+# modules
+
+modules are reusable, idpdt blocks of code that can expose f(n)ality to other parts of application; easier to manage and debug as there is separation of concerns; imports work w/o need to type extension of importing file; they are managed by module systems:
+
+1) commonJS: tradtnl module syst of nodejs; uses require and exports/module.exports; require() loads module sync and execn waits for it to load
+
+    exports.add = (a, b) => a + b;                  
+    module.exports.add = (a, b) => a + b;           // both work bcoz adding properties to the same obj
+
+
+    exports = {                     // doesnt work bcoz exports is a local reference; works with module.exports bcoz is the actual
+        add: (a, b) => a + b        // exported value; thus exports = ... doesnt change the exported value
+    };
+
+2) ESM: is rather js module system, also supported by node; export and import; file xtnsn are mandatory in esm to align with browser behavior and speed up module resolution; can omit xtnsn in esm if use a bundler(vite) or alternative runtimes(tsx) or map the file in package.json with xtnsn; cant use export default on more than 1 f(n) in a file; use file xtnsn .mjs or .cjs or specify module syst in pkg.json; static imports are part of module structure and are handled by module loader. can also do await import; also supports tree shaking(removing unused code during the build process) unlike cjs, though this is rather a bundler optimizn
+
+can conditionally load modules:
+
+    if (process.env.NODE_ENV === 'development') {
+        const debug = require('./debug.');              // can also do with esm
+    }
+
+- node provides several built in modules like fs, http, os, crypto, url; use node: prefix to explicitly identify built in modules(can also import w/o using prefix). prefix preferred bcoz helps prevent package clashes with a 3rd party with same name; 3rd party modules installed with npm; both systems provide module caching(built-in feature where node saves a module in memory the very first time it is loaded. every subsequent time that module is imported or required, node returns the exact same cached object instead of reading and executing the file again); however esm doesnt provide a mutable cache object as in cjs. however workarounds exist to bypass: append unique timestamp tricking the loader to treat as brand new
