@@ -15,3 +15,5 @@ server {
         proxy_set_header X-Forwarded-Proto $scheme;         -- nginx might communicate with http but this gives real protocol used by client
     }
 }
+
+# forward vs reverse proxy?
