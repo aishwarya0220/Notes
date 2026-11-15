@@ -84,3 +84,35 @@ can implement union with arrays(let data: (string | number)[]. this array can co
     };
 
     type ApiResponse = Success | Failure;
+
+
+# Discriminated union
+
+can combine multiple object types into a single union using the pipe operator (|), and each object type shares a common property with a unique literal value(referred as discriminant); eg. a payment system may have different property reqmt for diff methods but each will have a type property common which acts as the discriminant and thus can define all payment methods under a single type(though the functions using their types have to follow the property rules of their respective method)
+
+    type Payment =
+    | CardPayment
+    | UpiPayment                // each type defined separately but a payment object can directly use :payment type
+    | CashPayment;
+
+# Narrowing / type narrowing
+
+process of refining a variable's broader type into a more specific type within a certain block of code using runtime checks as type guards, allowing to safely perform operations specific to the refined type
+
+why need narrowing? Suppose a variable can be either a string or a number; console.log(val.toUpperCase()) (where val is param) this gives a ts error bcoz toUpperCase exists on strings and not numbers
+
+Imp type narrowing techq: 
+1) type of narrowing: if(typeof value === 'string'){process the args accordingly}. imp distinction - typeof null returns "object" in JavaScript. rest all types return itself(incldg f(n) and undefined)
+2) truthiness: dpds on truthy and falsy values; function printName(name: string | null){if(name){process}}
+3) discriminated union narrowing: where the types are narrowed using a switch case along the discriminant property
+other types exist but are not that imp
+4) custom type guard(didnt understand)
+
+used widely with discrimated unions for api response handling based on response.status as success or failure
+
+what if we add another payment type in future(netbanking)? how do we ensure tnat we handle every case? if we add netbanking to the new union of payment but forget to handle the new case, ts returns error. however after entire case chain ends, must point towards a never type function that throws error
+
+# Type assertion
+
+in function printValue(value: string | number){console.log((value as string).toUpperCase())}, here we are forcing ts to treat arg as string. breaks if arg is number
+
