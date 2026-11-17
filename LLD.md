@@ -57,6 +57,8 @@ types:
 
 # aggregation
 
-models a container-container hierarchy/whole-part reltnshp where the whole contains ref to other obj and the obj can exist idpdtly(thus not tightly coupled); eg. a dept has professors. professors belong to dept but if dept is dissolved, professors continue to exist; represented by a hollow diamond
+models a container-container hierarchy/whole-part reltnshp where the whole contains ref to other obj and the obj can exist idpdtly(thus not tightly coupled); eg. a dept has professors. professors belong to dept but if dept is dissolved, professors continue to exist; eg. a playlist is has references to many songs but if we destroy a playlist then songs are not destroyed; represented by a hollow diamond
 
-// texts still left
+# composition
+
+specialized form of asscn which represents a strong whole-part reltnshp b/w one obj(composite/whole) and other objects(its parts) where the composite owns its parts; an instance of part can belong to atmost one composite at a time; composite is respsble for lifecycle of its parts and composite deleted, its parts are also deleted; eg. if order del8d, then the orderItems within it are also deleted; different from aggregn in that object cr8n is generally done by the composite thus when whole deleted, the obj instance also del8d whereas in aggregn obj creation is done externally.
