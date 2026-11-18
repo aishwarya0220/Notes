@@ -47,3 +47,8 @@ FROM cte_name;
 - NULLIF - takes 2 args and compares them. if both args are equal, it returns null. if they're different then returns the first arg; common use cases are wrapping denominator in nullif which turns a 0 into null(dividg by null safely returns null instead of crash) or cleaning placeholder strings into null
 
     NULLIF(expression1, expression2)
+
+- IFNULL - checks whether an expression is NULL and returns a specified fallback value if it is
+
+    IFNULL(expression, alt_value)
+

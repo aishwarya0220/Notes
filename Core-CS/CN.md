@@ -81,6 +81,12 @@ Tradeoffs - reliability is paid with handshake latency, protocol overhead, conne
 
 - http - req-res protocol resp for establishg rules and formats for how client and sv communicate; defines specific actions that client can tell to sv to perform <- these are called methods; methods like head(like get but w/o res body typically used for metadata), options(used to ask about operations supported by sv w/o initiatg any resource retrieval), put is idempotent unlike post, delete is also idempotent(even though the res we get after 1 delete is 404 but idptcy is more about the intended effect on sv state)
 
+1) GET: retrieve data; can have query parameters(eg. GET /products?category=electronics&limit=10), performed in js using built in URLSearchParams(param).toString() object; responses can be cached. eg. store inside a map() (though cache clears if page refreshes. is ram dependent), native cache api(window.caches) which persists across reloads
+- localStorage(holds around 5-10mb dpdg on browser; data never expires automatically unless cleared by code or user; the storage is shared across all tabs and windows; data persists even when page is refreshed) 
+- sessionStorage(holds around 5mb; data deleted when tab/window closed; storage is isolated to a single browser tab(opening same site in a new tab cr8s a new session); data persists even when page refreshed); both these storages are client-side-only; both are vulnerable to xss since the storage mechanisms are accessible via js using window.localStorage and window.sessionStorage on the global window obj; localStorage has broader attack surface as compared to sessionStorage; browser caching is private to one user on one device whereas redis is a shared, server-side cache that protects the backend and speeds up responses for everyone
+
+2) POST: submits data to sv commonly to cr8 new resource; data is generally sent in req body. other options include query params(append key-value pairs directly to the end of the URL after a question mark, such as POST /orders?notify=true), path params(embed dynamic values directly into the URL route itself, such as POST /users/452/activate), etc
+
     1xx → Informational
     2xx → Success
     3xx → Redirection
