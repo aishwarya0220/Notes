@@ -61,4 +61,8 @@ models a container-container hierarchy/whole-part reltnshp where the whole conta
 
 # composition
 
-specialized form of asscn which represents a strong whole-part reltnshp b/w one obj(composite/whole) and other objects(its parts) where the composite owns its parts; an instance of part can belong to atmost one composite at a time; composite is respsble for lifecycle of its parts and composite deleted, its parts are also deleted; eg. if order del8d, then the orderItems within it are also deleted; different from aggregn in that object cr8n is generally done by the composite thus when whole deleted, the obj instance also del8d whereas in aggregn obj creation is done externally.
+specialized form of asscn which represents a strong whole-part reltnshp b/w one obj(composite/whole) and other objects(its parts) where the composite owns its parts; an instance of part can belong to atmost one composite at a time; composite is respsble for lifecycle of its parts and when composite deleted, its parts are also deleted; eg. if order del8d, then the orderItems within it are also deleted; different from aggregn in that object instance cr8n is generally done by the composite thus when whole deleted, the obj instance also del8d whereas in aggregn obj creation is done externally.
+
+# DRY
+
+why bad? when want to commit modificn due to change in reqmt, need to change in each rep8tn and if skip any then business rules not met; dry is also about code and knowledge duplication
