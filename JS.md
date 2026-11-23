@@ -954,6 +954,12 @@ o/p:
 2. Timeout (Macrotask)
 
 
+# error handling
+
+try...catch is used for error handling; allows program to handle runtime errors gracefully instead of crashing unexpectedly; try block contains code that might throw an exception. if an exception occurs, js immediately stops executing the remaining statements in the try block and transfers control to the catch block; catch block receives an error object which commonly has three properties: error.name/message/stack(stack trace is a formatted string report of the active function calls leading up to the point where an error object was instantiated); finally is an optional block that executes whether an error occurs or not. use cases include closing db connections, hiding loading indicators after api req; can have a nested try catch wherein inner catch handles its error and doesnt propagate to the outer catch; usually paired async/await. w/o it, rejected promise causes an unhandled promise rejection, which can crash application or leave UI states broken; with fetch(), we must manually check response.ok bcoz fetch rejects n/w failures, policy blocks(csp, cors), aborted requests but accepts http error states(4xx or 5xx) as successful. this is bcoz response.ok is strictly true only when code is in 200-299 range; however fetch() follows automatic redirect and response.ok reflects the final destination's status.
+
+throw statement lets us manually create and trigger custom errors, while try...catch intercepts those errors so the program doesn't crash;
+
 # DOM
 
 DOM is a programming interface that represents an HTML document as a tree of objects, allowing JavaScript to read and manipulate the page's structure, content, and styles

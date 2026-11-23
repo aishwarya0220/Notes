@@ -127,3 +127,26 @@ can conditionally load modules:
 - circular dpdcy occurs when 2 modules dpd on each other eg. A.js → imports B.js | B.js → imports A.js; can cause unexpected behavior; in cjs, module may receive partially initialized exports during a circular dependency; in esm, cyclic dependencies are supported through live bindings, but accessing an uninitialized binding can result in a ReferenceError
 
 - How does node resolve modules? follows a step-by-step algo starting from core(builtin) modules like fs, path, etc; then checks rel8ve and absolute paths if specifier start with / or ./; if specifier with #, checks nearest parent pkg.json and resolves the alias via its(json file's) 'imports' field; if the specifier matches the "name" field of the current package's package.json, node resolves it using its own "exports" field; for bare specifiers(express,etc), node starts in the current directory's node_modules folder and walks up the directory tree (../node_modules, ../../node_modules, etc.) all the way to the file system root and doesnt check sibling node_modules folders outside the direct ancestor path
+
+# error handling
+
+- Types of errors: 
+1) operational errors: are runtime or env failures in a working program; come from xtrnl syst, infra or user/input conditions; eg. timeouts, refused database connections, out-of-space disks, rate limits, or 503 responses from downstream services
+
+2) programming errors: are bugs or mistakes in source code; eg. syntax errors, type errors, null/undefined dereferences, off-by-one loops, or flawed business logic
+
+operational errors are handled at runtime through retries, fallbacks, input validation, and infrastructure monitoring; programming errors require changing the code itself, backed by testing and code reviews
+
+error handling is best practice for error handling provided dont wrap every operation in it; used for both sync and async. however older node used callbacks; however it doesnt catch error from an unrelated asynchronous callback; a generic error class is best practice for representing diff types of errors; 
+
+    try {
+        setTimeout(() => {
+            throw new Error("Something went wrong");
+        }, 1000);
+    } catch (error) {
+        console.log("Caught");
+    }
+
+This will not catch the error because the callback executes later, outside the synchronous execution of the try block;
+
+express introduces a centralised error handling pattern which provides centralized error-handling middleware; instead of repeating try/catch blocks and status responses in every controller, we forward errors to this global handler using next(err); error-handling middleware has 4 params(err, req, res, next) and express recognizes it based on this signature; merits: avoids duplicate code, maintains consistent API responses, makes debugging easier, keeps business logic separate from error-handling logic.
