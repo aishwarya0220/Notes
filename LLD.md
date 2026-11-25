@@ -65,4 +65,6 @@ specialized form of asscn which represents a strong whole-part reltnshp b/w one 
 
 # DRY
 
-why bad? when want to commit modificn due to change in reqmt, need to change in each rep8tn and if skip any then business rules not met; dry is also about code and knowledge duplication
+why bad? when want to commit modificn due to change in reqmt, need to change in each rep8tn and if skip any then business rules not met; dry is also about code and knowledge duplication; 
+code duplication: identical or near-identical code fragments appearing in more than one place, often from copy-pasting;
+knowledge duplication: same domain rule, requirement, or decision encoded in more than one place
