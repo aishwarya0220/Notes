@@ -65,6 +65,12 @@ specialized form of asscn which represents a strong whole-part reltnshp b/w one 
 
 # DRY
 
-why bad? when want to commit modificn due to change in reqmt, need to change in each rep8tn and if skip any then business rules not met; dry is also about code and knowledge duplication; 
+the principle states that every piece of business knowledge or logic should have a single, unambiguous, authoritative representation within a system; why repetition bad? when want to commit modificn due to change in reqmt, need to change in each rep8tn and if skip any then business rules not met; dry helps in improvg maintainablt, reduce inconsistencies, impr reusablt
+
+- when DRY goes wrong: merging coincidental duplication(codes may look similar today but represent diff business comcepts(eg. cr8 a validate address for user shipping and merchant tax address. later business allows PO box for shipping or state code for GST compliance for merchant. thus we add messy conditional checks)), premature abstractions before patterns stabilize often leads to unnecessary dpdcies and tight coupling across boundaries; thus the rule of thumb for its implementation is 'keep things together if they change together', eg. password strength rules across frontend and backend, invoice and checkout total calculation(shopping cart ui, checkout payment, pdf invoice generator all show final payable amount. change in gst is applied to all)
+
+extract method refractorg techq: identifying a block of code that performs a specific, self-contained task and moving it into its own separate, well-named function; eg. verifying membership, book availabl8y, max-borrow capacity
+
 code duplication: identical or near-identical code fragments appearing in more than one place, often from copy-pasting;
-knowledge duplication: same domain rule, requirement, or decision encoded in more than one place
+knowledge duplication: same requirement,validation checks,rules or decision encoded in more than one place
+
