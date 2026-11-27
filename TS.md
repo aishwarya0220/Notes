@@ -198,3 +198,10 @@ are predefined types that simplify common type transformations; they allow devel
 10) parameters: extract parameter types of a f(n) as a tuple; 
 
 11) awaited: extracts the resolved type of a promise; eg. type User = Awaited<ReturnType<typeof getUser>>, if dont use awaited then we get: Promise<{ id: number; name: string }>
+
+
+# why need request validation despite ts
+
+Native TypeScript types do not run in production because TypeScript compiles down to plain JavaScript, completely stripping away all type annotations before the code ever executes; once code is compiled ts cant stop client from entering a string where the api expects a number; even if front and backend in ts for eg. frontend makes an HTTP request to your backend, data is serialized into JSON strings over the network. TypeScript cannot monitor the network pipe; your frontend only assumes the response matches the type you assigned it; thus ts primary purpose is to catch programming bugs and logic errors while you are writing code—before it ever reaches production; 
+
+thus validation tools are used: zod, valibot, etc; 
