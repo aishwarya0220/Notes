@@ -52,3 +52,8 @@ FROM cte_name;
 
     IFNULL(expression, alt_value)
 
+- DISTINCT: used in select statement to return only unique, non-null entries
+
+    COUNT(DISTINCT user_id)
+
+- SELECT COUNT(*) FROM users: this returns the number of rows in the table; can be used as a subquery

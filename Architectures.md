@@ -53,4 +53,4 @@ Locally - optimizes deduplication & disk space - if all services use express, np
 
 Production - services are packaged indpdtly and containerized; it contains only its compiled code and prodcn dpdcy; no longer needs access to node_modules
 
-However sometimes service folders also have their own service-lvl node modules. these only contain packages that cannot or should not be hoisted—usually packages with native binaries, platform-specific code, or version conflicts (like prisma). In this case npm uses a hoisting strategy wherein root nm holds 95% of dpdcy.
+However sometimes service folders also have their own service-lvl node modules. these only contain packages that cannot or should not be hoisted—usually packages with native binaries, platform-specific code, or version conflicts (like prisma). In this case npm uses a hoisting strategy wherein root nm holds 95% of dpdcy.]
