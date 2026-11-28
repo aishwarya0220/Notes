@@ -147,7 +147,23 @@ Tradeoffs - reliability is paid with handshake latency, protocol overhead, conne
     4xx → Client-side error
     5xx → Server-side error
 
-- http headers - key-value pairs shared b/w client and sv acting as metadata carrying contextual info about commn. eg. date, res headers(content-type), state mgt using cookies thus bridging gap in http's stateless nature and security/authorizn, payload headers(content-length)
+# http headers -
+ key-value pairs shared b/w client and sv acting as metadata carrying contextual info about commn. eg. date, res headers(content-type), state mgt using cookies thus bridging gap in http's stateless nature and security/authorizn, payload headers(content-length)
+
+headers can be categorized into:
+
+1) general: applicable to overall http msg; eg. connection, date, cache control
+2) req: sent by client to sv; eg. host, authorizn, user-agent, accept, origin
+3) response: sent by sv to client; eg. server, set-cookie, location, access-control-allow-origin
+4) representational: describe content being transferred; eg. content-type/length/encoding/language
+
+- **content-type**: specifies format of req/res body; common types are application/json, text/html, text/plain, application/xml, multipart/form-data,etc; it is diff from accept in that accept specifies the format one expects to receive whereas content-type specifies the format one is sending
+
+- **authorization**: used to send authenticn credentials to the sv; this is where jwt is generally sent
+
+- **cache-control**: controls caching behavior using directives; directives include max-age=3600, no-cache(response can be stored but must be revalidated with the origin sv on every request to verify whether up-to-date), no-store(response should not be stored); public(allows a response to be stored by any cache (including shared CDNs and proxies)), private(restricts storage of response strictly to the end user's local browser cache), must-revalidate(allows cache to serve the asset freely until its max-age expires)
+
+- **cookie and set-cookie**: imp attributes: httpOnly(browsers keep the cookie out of js apis like document.cookie thus scripts running in browser not able to access cookie and its content), secure(ensures the cookie is only sent over encrypted HTTPS connections), sameSite(controls cross site cookie delivery; strict: cookie will be sent only if req originates from the same site/first party. generally used by financial services, crypto, lax: allow most cross-domain cookie-sharing if these originate from a top-level GET request <- is a navigation request using the HTTP GET method that changes the main URL displayed in the browser's address bar. attackers cannot silently trigger authenticated background requests or cross-site POST actions with your Lax cookie), 
 
 | Header            | Purpose |
 | :---              | :--- |
