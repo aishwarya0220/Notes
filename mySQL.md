@@ -32,6 +32,8 @@ FROM cte_name;
 
 - GROUP BY - group rows based on the value of columns; almost always paired with aggregate functions(like count(), sum, avg, max, min)
 
+AVG(column) calculates the avg of non-null values
+
 - COALESCE - evaluates list of args from left to right and returns first non-null value; usually used to replace null with a specific value
 
     COALESCE(argument1, argument2, ...., 0(non-null))
@@ -57,3 +59,9 @@ FROM cte_name;
     COUNT(DISTINCT user_id)
 
 - SELECT COUNT(*) FROM users: this returns the number of rows in the table; can be used as a subquery
+
+COUNT(column) counts the non-null values
+
+SUM(condition) counts the rows satisfying a condition
+
+- DATE_FORMAT(date_column, '%Y-%m') returns only the year and month of the given data. eg. for 2026-01-05, this returns 2026-01. to get the month in letters use %M. to add in a 2 digit day, add %d
