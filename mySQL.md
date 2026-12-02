@@ -65,3 +65,9 @@ COUNT(column) counts the non-null values
 SUM(condition) counts the rows satisfying a condition
 
 - DATE_FORMAT(date_column, '%Y-%m') returns only the year and month of the given data. eg. for 2026-01-05, this returns 2026-01. to get the month in letters use %M. to add in a 2 digit day, add %d
+
+
+
+# POSTGRES
+
+- docker exec -it <db_container_name> <client_command>: runs a database client command inside an already running database container from your host terminal, attaching an interactive session so you can type queries or run admin commands directly against that database; once inside the session, \l(lists all db), \c <db_name> connects to that db, \dt lists tables in the default 'public' schema thereafter can use mysql query commands. enter \q to exit the psql session ; eg.docker exec -it postgresql psql -U postgres
