@@ -1,0 +1,12 @@
+cloud computing(delivery of computing services over the internet) platform or rather a self contained ecosyst; typically pay only for cloud services you use, helping you lower your operating costs, run your infrastructure more efficiently, and scale as your business needs change; 
+
+users can access an EC2 instance online because AWS gives it a public IP address (and public DNS name) and routes internet traffic to it, whereas your PC at home sits behind a router and firewall with no public address by default; localhost is just a nickname for your own computer (127.0.0.1), which loops traffic back to the machine you are sitting at rather than sending it over the internet
+
+- EC2: virtual computer we rent from aws; though services accessible via internet, actual computers are hosted in aws data centres; 
+
+- launch an instance: Open EC2. Click Launch Instance. Give your instance a name. Select Ubuntu as the operating system. Choose an instance type (for example, a small instance suitable for learning). Create or select a key pair. Configure network settings. Launch the instance. configure the security group(expld later). attach ip(elastic vs dynamic expld later). install and set up docker using ssh. git clone the project from github on the sv. cr8 .env file and copy paste the data from local(can chmod 600 .env but not fully safe. better alternatives are aws secrets manager, etc). docker compose up -d --build and then test by opening http://<your-elastic-ip>/ and check logs using docker compose logs -f
+
+AWS security group: stateful virtual firewall(stateful firewall is a network security system that tracks the state of active network connections and decides whether to allow or block traffic based on the full context of a session. Instead of judging each data packet in isolation, it keeps a state table of open connections —recording details like IP addresses, ports, protocols, and connection status—so it knows whether incoming traffic is a valid reply or an unsolicited request) that controls incoming and outgoing network traffic for AWS resources; a newly created custom security group denies all inbound traffic and allows all outbound traffic by default; 
+- Inbound rules: control incoming traffic to your AWS resource; 
+
+refer whatsapp links and texts

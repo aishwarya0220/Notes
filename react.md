@@ -383,18 +383,17 @@ export default Autocomplete;
     import { useEffect, useState } from "react";
 
     function useDebounce(value, delay) {
-    const [debouncedValue, setDebouncedValue] =
-        useState(value);
+        const [debouncedValue, setDebouncedValue] = useState(value);
 
-    useEffect(() => {
-        const timer = setTimeout(() => {
-        setDebouncedValue(value);
-        }, delay);
+        useEffect(() => {
+            const timer = setTimeout(() => {
+            setDebouncedValue(value);
+            }, delay);
 
-        return () => clearTimeout(timer);
-    }, [value, delay]);
+            return () => clearTimeout(timer);
+        }, [value, delay]);
 
-    return debouncedValue;
+        return debouncedValue;
     }
 
 2) Infinite scroll vs pagination
