@@ -74,3 +74,18 @@ extract method refractorg techq: identifying a block of code that performs a spe
 code duplication: identical or near-identical code fragments appearing in more than one place, often from copy-pasting;
 knowledge duplication: same requirement,validation checks,rules or decision encoded in more than one place
 
+# KISS
+
+every additional class, interface, or abstraction introduces more relationships and interactions into the system. when these components are genuinely needed, the complexity may be justified. but when they don't serve a clear purpose, they make the system harder to work with. debugging also becomes more difficult because the logic is spread across multiple components. testing requires additional setup, and making a small change may involve modifying several parts of the design. by keeping the architecture simple, we reduce the number of moving parts and make the system easier to understand and maintain.
+
+# YAGNI(You Aren't Gonna Need It)
+
+central idea: don't implement functionality just because you think you might need it in the future.instead, focus on the requirements you have today. if a new requirement appears later, you can extend or refactor the system to support it. YAGNI discourages speculative functionality, not necessary engineering work
+
+# Single Responsibility Principle(SRP) (S)
+
+states that a class, module, or function should have only one reason to change: meaning it serves one specific role or "actor" (group of users or stakeholders requiring changes); focuses on separatg concerns to improve clarity and adaptability; what exactly is a "responsibility"? -> it is a reason for the class to change; used to solve god class(a class that tries to do every responsibility) issues like changing one part of code and suddenly five unrelated things break; it makes program easier to read/test, less brittle, scales better as teams can own diff parts of syst w/o stepping on each other's toes; pitfalls while applying srp include: over-splitting responsibilities, etc; how small should a responsblt be? no hard-and-fast rule. generally if need to use the word “and” or “or” to describe what the class does, it probably has more than one responsibility; 
+
+# Open-Closed Principle (OCP) (O)
+
+based on principle: software entities (classes, modules, functions, etc.) should be open for extension(as new reqmt arrive, should be able to add new behavior without touching existing code), but closed for modification(existing, working code should not be changed. Once it is written, tested, and working, you should not need to go back and alter it to add new features); such behavior is made possible by __abstraction__. eg. in payment syst, initially have paymentProcessor class which processes credit cards. later need to add paypal so added a if else chain which eventually grew alot. might accidentally break the existing credit card or PayPal functionality while adding the new payment method. eg. misplaced brace, a wrong variable name, a copy-paste error. this increases testing overhead, reduce readability and introduces scalability issues(adding new method becomes more error-prone). thus with abstraction, once creditcard class prepared, dont need to change it to add paypal, etc as can create another class which extends a common interface; pitfalls: premature abstraction; OCP is most beneficial in parts of your system that you anticipate will change or have variations
