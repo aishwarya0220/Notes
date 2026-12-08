@@ -1,3 +1,0 @@
-difference between req.body and req.params in Express.js is where the incoming data is located in the HTTP request. 
-req.params retrieves data directly from the dynamic URL path segments, while req.body retrieves data sent securely inside the 
-HTTP request body, typically from JSON payloads or form submissions.
