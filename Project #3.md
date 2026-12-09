@@ -27,4 +27,27 @@ idempotency key working:
 Scenario 1: Successful Payment, but Server Crashed Before Responding (The Retry); Because the client app's checkout screen hasn't closed (it's waiting for a response), its retry logic or the user clicking "Retry" triggers the exact same request again, carrying the same key(modern apps automatically keep retrying). sv finds key exists with complete txn and returns success thus client not charged twice; 
 
 Scenario 2: Buying the Same Product 1 Minute Later (After a Successful, Fully Acknowledged Transaction)
-Now let's look at what happens when the first transaction completely succeeded—the server responded, the client got the receipt, and the success screen was displayed; after success from sv, frontend app receives the success response, clears the checkout form, unmounts the checkout component, and redirects the user to the "Order Success" page. 1min later, user navigates back to the store, finds the exact same backpack and clicks pay now. bcoz this is a new session/form, a brand new key is generated and thus a new txn is recorded
+Now let's look at what happens when the first transaction completely succeeded—the server responded, the client got the receipt, and the success screen was displayed; after success from sv, frontend app receives the success response, clears the checkout form, unmounts the checkout component, and redirects the user to the "Order Success" page. 1min later, user navigates back to the store, finds the exact same backpack and clicks pay now. bcoz this is a new session/form, a brand new key is generated and thus a new txn is 
+
+## Failure modes: where it can break
+
+| Scenario | What happens today | Planned fix |
+| --- | --- | --- |
+| Payment succeeds but the order update fails (crash or DB error) | Order stays `PENDING_PAYMENT` while the payment is recorded | Reconciliation job that fixes stuck orders |
+| Gateway times out after charging | Order is marked `FAILED` though the charge may have happened | Add an `UNKNOWN` state and query the gateway by key before failing |
+| Gateway charges but the payment insert fails | No record of the charge, and a retry with the same key charges again | Insert a `PENDING` payment row first, then charge, then update it |
+| Two requests with the same key arrive at the same instant | Both can reach the gateway before the unique constraint rejects one | Claim the key first with a `PENDING` row or a Redis `SET NX` lock |
+| Outbox worker publishes, then the status update fails | Event is published again (at-least-once delivery) | Consumer de-duplicates by `payment_id` |
+| Several outbox workers running | They can pick up the same rows | `SELECT ... FOR UPDATE SKIP LOCKED` |
+| Consumer throws on a bad message | `nack` with requeue loops forever | Dead-letter queue with retry and backoff |
+| RabbitMQ connection drops | No reconnect logic; events stay `PENDING` until the service restarts | Reconnect with backoff |
+| Payment service is slow or down | Order request hangs: no timeout, retry or circuit breaker on the HTTP call | Timeout, retry and circuit breaker |
+| Failed payments | Not stored, so there is no audit trail | Record every attempt and its outcome |
+| Notification events panel | Held in memory, lost on restart | Persist events |
+
+## Roadmap
+
+- Reconciliation job for orders stuck in `PENDING_PAYMENT`
+- Refunds (the `REFUNDED` status already exists) and `payment.failed` / `payment.refunded` events
+- Dead-letter queue, consumer de-duplication table, and extra consumers (analytics, accounting ledger)
+- JWT authentication, input validation (zod), amounts as integer minor units, rate limiting at Nginx
