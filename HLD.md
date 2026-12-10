@@ -1,3 +1,18 @@
+# 3 tier architecture in web dev
+
+software architectural pattern that divides an application into three independent tiers: Presentation, Application, and Data. each tier has a specific responsibiity; 
+1) presentation(web tier): handles the user interface(display info to users, accept input, send req and display res from backend); html, css, js; issues faced are slow page loading(cdn, caching), too many api calls(debounce, batching), security vulnerabilities(i/p validn, csp, secure cookies)
+2) application: executes business logic, processes requests, enforces rules, and routes data from db; issues include high incoming traffic(scaling), server failure(load balancer, multiple instances), slow api response(caching, async processg), too many db calls(batching, connection pooling), external api failure(timeout, circuit breaker), long running reqs(msg queue & background workers), uneven traffic distribn(load balancing)
+3) data tier: responsible for storing and managing application data; issues include rep8d db queries(caching)
+
+dividg the arch into 3 tiers helps in separation of concerns and thereby can scale each tier idpdtly as per situation;
+
+# Web tier
+
+- Stateful:
+
+- Stateless:
+
 # Web crawler
 
 aka web spider/bot; is an automated program that visits web pages, reads their content(crawl) and discovers links to other pages(from the page) to discover more pages; google crawls websites 24hrs a day however priorities are set and crawled accordingly for websites
