@@ -282,6 +282,7 @@ we have to do --
     +
     update index 5
 
+
 - B-tree(balanced tree) -- data structure designed to store sorted data and allow searches, sequential access, insertions, and deletions in logarithmic time; leaf nodes contain indexed keys and references to actual data(can store actual data also depending on clustered vs non-clustered); one node can have many childrens unlike binary tree thus has high branching factor; can retrieve range of query; 
 
                          [50]
@@ -292,16 +293,23 @@ we have to do --
 
 for insertion, tree must preserve its ordering and thus sometimes may consume lot of work. eg. splitting a node(if node becomes full)
 
-- B+ tree -- optimized variant of above; Internal nodes only store keys (routing pointers), while actual data records or record pointers are exclusively stored in the leaf nodes. Furthermore, all the leaf nodes are linked together sequentially via a linked list
+- B+ tree -- optimized variant of above; generally follows a hierarchy of root -> internal nodes -> leaf node; Internal nodes only store keys & routing pointers to guide the search downward, while actual data records or record pointers are exclusively stored in the leaf nodes. Furthermore, all the leaf nodes are linked together sequentially via a linked list which help turn range queries into a fast single tree lookup followed by a sequential scan(WHERE id BETWEEN 500 and 700), eliminating the need to repeatedly climb back up and down the tree for every matching record; B-tree index stores every single indexed ID and its reference, even if there are trillions of them. Because B-trees (specifically B+ trees, which almost all modern databases use) are exceptionally wide and flat, holding trillions of entries only requires a handful of steps to search;
 
-- Clustered indexing -- decides the physical order of the data in the table; can have only one clustered idx
+- a database page is the smallest fixed-size chunk of data that a database engine reads from or writes to disk in a single I/O operation; instead of fetching one row or one byte at a time, the database loads whole pages into memory (a buffer pool or cache) so nearby records are ready right away; each tree node contains a single database page(each stores around 1000 ids); thus root stores 1 page which points towards thousands of child pages by storing only lightweight routing keys and tiny page pointers instead of full rows; similarly internal nodes due to their high branching factor point reference to trillions of keys; 
+
+- B+ tree improvements over B-tree: 
+in b-tree: Every node—including the root and internal nodes—stores both the key and the data/row pointer. Because those heavy data payloads take up space inside every page, fewer keys fit per page; Keys are scattered across all levels of the tree, and leaf nodes are not linked together. To run a range query (WHERE id BETWEEN 100 AND 500), the database must do an expensive in-order traversal—bouncing repeatedly up to parent nodes and back down into child branches, triggering random disk reads; A search might stop early at the root if it gets lucky, or travel all the way to a leaf—meaning query latency varies unpredictably
+
+in b+ trees: internal nodes store only keys and child page pointers (no row data or row pointers). With much smaller entries, a single 16 KB internal page can pack 2x to 5x more keys; 100% of the keys exist in the bottom leaf layer, and every leaf node is connected via a doubly linked list; Every single lookup travels from the root to a leaf node, giving every point query a consistent, predictable number of page reads
+
+- Clustered indexing -- actual table rows are stored directly inside the leaf level of the clustered index rather than as a separate copy somewhere else; leaf nodes generally hold index key + the full data row; eg. mysql inno db
 eg. ID	Name
     1	Amit
     2	Rahul
     3	Sneha
     4	Zoya
 
-- Non-clustered indexing -- like index at front of book; contains the value you're searching for and a pointer to where the actual data is located; can have multiple indexes
+- Non-clustered indexing -- stores an index key + a pointer/reference to the row which contains data we're looking for; can have multiple indexes; eg. postgres
 eg. Name	Location
     Amit	→ Row 1
     Rahul	→ Row 2

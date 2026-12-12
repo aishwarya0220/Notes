@@ -15,7 +15,26 @@ dividg the arch into 3 tiers helps in separation of concerns and thereby can sca
 
 - hybrid(stateless web tier + external session store): store sessions in an external shared system like Redis; browser receives a session id and sv use this id to fetch the session from Redis; issues: Redis becomes an additional dependency, Every session lookup introduces network overhead, Redis availability and scalability must be managed
 
-- Scaling the web tier: 
+- Scaling the web tier: make the tier stateless; add a load balancer in front of servers to distribute traffic; use cdn for static assets(html, image, js)
+
+# CDN
+
+is a n/w of geographically distributed servers; speeds up content delivery and takes load off your origin server by caching copies of files on edge servers across Points of Presence(geographically distributed locations containing edge servers) closer to users. achieves it by using routing(directs user requests to suitable edge locations), caching, and control-plane systems(centralized decision-making brain that configures rules, maps traffic routes, and coordinates edge servers) designed; can deliver static(pre-built digital asset whose content stays identical for every user) as well as dynamic content(any digital asset which a server generates on the fly based on who is logged in or what they clicked); popular providers: cloudflare, akamai, amazon cloudfront, fastly
+
+user flow is similar to cache-aside: A user requests a resource from a website. The CDN routes the request to a suitable edge server. The edge server checks whether a valid cached copy exists. On a cache hit, the edge server returns the cached content directly. On a cache miss, the CDN retrieves the content from the origin server. The edge server stores the response if permitted by the caching policy. The requested content is returned to the user.
+
+push cdn: strategy where content is proactively uploaded or distributed to CDN infrastructure before users request it; 
+pull cdn: content is retrieved from the origin on demand and cached when eligible for subsequent requests
+
+- tradeoffs: Popular uncached items can trigger many simultaneous misses; Short TTLs keep data fresh but increase origin requests; longer TTLs boost hit rates and cut bandwidth costs but make invalidation trickier. TTL is required even for static data(CSS files, JS bundles, logos, and product images still get updated during deployments); potential data inconsistency across different edge servers;
+
+- why not store everything on cdn: feels practical if look at it as a single server but across 300 servers it starts to get expensive considering only small fraction of files gets 80–90% of requests (hot data)
+
+- what if cdn fails? clients should be able to detect the cdn outage and req content from origin
+
+# Data tier
+
+
 
 # Web crawler
 
