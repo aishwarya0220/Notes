@@ -57,7 +57,17 @@ cache stampede: happens when a popular cache entry expires or goes missing, and 
 
 cache penetration:
 
+# Rate limiting
 
+429; control how many requests a client can make to a server within a given time period
+
+1) fixed window counter: divides time into fixed static time blocks(such as 1 second, 1 minute, or 1 hour). each block/window gets a counter initialized to zero and a maximum allowed request limit (e.g., 100 requests per minute). incoming req are evaluated against current counter's window and allowed if below limit and counter incremented else req is dropped until next window begins; merits: low memory, fast execn(only increment and expire ops performed); cons: traffic spikes at the boundaries can cause slowdowns(all req at 12:00:59 and 12:01:00)
+
+2) sliding window log: fixes boundary spike of above by adding timestamp of req. eg. limit already reached and new req arrives at 10:00:55, we count req in last 60sec of the incoming req and if count less than limit then allowed; pros: high accuracy; cons: high memory overhead, expensive at high traffic
+
+3) sliding window counter: low memory footprint along with boundary spike protection; estimates the request rate by taking a weighted average of the current time window's count and the previous time window's count; working: maintains a int counter for current and previous windows. determines overlap of current window with previous. calculates estimated req count using formula: (prev window count * overlap %(eg. 0.75)) + current window count. if est count is less than limit, accept and incr curr windows counter else reject. eg. Previous Window (12:00 – 12:01): 8 requests were made. Current Window (12:01 – 12:02): 3 requests have been made so far. Current Time: 12:01:15 (we are 25% of the way into the current minute). Because we are 25% into the current minute, the rolling 60-second window (12:00:15 to 12:01:15) overlaps with 75% of the previous minute. thus est req = (8 * 0.75)+3 = 9 thus allowed if limit = 10
+
+4) token bucket: 
 
 # Web crawler
 
