@@ -1063,6 +1063,15 @@ js:
     }
   });
 
+# Event emitter
+
+design pattern that allows objects to communicate asynchronously by emitting named events that trigger registered listener functions. similar to publisher-subscriber model; code can be visualized as: One part of the application emits an event -> Other parts listen for that event -> When the event occurs, all registered listeners (callbacks) get executed; methods used are 
+1) on(event, callback): Registers a callback for a particular event; means that whenever the greet event is emitted, this callback executes. eg. emitter.on("greet", () => { console.log("Hello!"); });
+2) emit(event, ...args): Triggers an event and executes its registered callbacks. ...args is optional
+3) off(event): removes a previously registered listener; 
+4) once(event, callback): executes a callback only the first time an event is emitted; eg. if same event is emitted multiple times using diff callbacks, only the first one is triggered and others are ignored
+
+implement a event emitter class(machine-coding), in production we use the producer-subscriber model(kafka/message queues) then when is this actually used in apps?
 
 # Implementation from scratch
 
@@ -1204,3 +1213,4 @@ this is a _leading only throttle_ - f(n) executes immdtly upon 1st trigger and a
 4) polyfill - is a piece of code (usually JavaScript) that implements a modern web feature in older browsers or environments that do not support it natively; didnt write code as low roi; just know the concept
 
 5) currying - transforms a function that takes multiple arguments into a sequence of functions, each taking one argument at a time
+

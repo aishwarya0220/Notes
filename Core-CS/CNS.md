@@ -65,7 +65,9 @@ TLS protects http msgs; modern tls uses:
 
 however tls 1.3 trims the process by making the client guess server's preferred key exchange algo in server hello stage thus reducing from 2 round trip to 1; a 0 round trip version also exist from tls 1.3(just be aware)
 
-# OWASP style web attacks
+# OWASP Top 10
+
+is an industry-standard awareness document and reference list of the 10 most critical security risks to web applications published by owasp(Open Worldwide Application Security Project(an npo))
 
 1) XSS - occurs when an app includes attacker-controlled content in a page in a way that the browser interprets as executable code; Suppose a social platform lets users post comments. A comment should be treated as data, but an unsafe rendering path may cause the browser to interpret part of it as HTML or JavaScript; malicious code running in client's env may perform actions as the user(tho doesnt automatically grant access to cookies, entire device); xss can be performed on dom,db,etc; 
 
@@ -79,7 +81,9 @@ defences include: csrf tokens - are secretly embedded to the trusted sites. for 
 
 defences: use parameterized queries thus treating user i/p strictly as data(thus ORMs prevent sqli tho bad code may still make it vulnerable); app's db be accorded least privilege in terms of permissions thus reducg potential dmg; validate i/p accordg to expect types(length, range, formats) helps enforce business rules and reject invalid data
 
-4) CORS - browser-enforced mechanism that operates thru http headers which allows a sv to permit a webpage from one origin to access resources from a diff origin; exists bcoz browsers(follow a same-origin policy) by default block such req to protect user data; common use cases include api access, loading external web fonts, textures; condtns like cookie policies still apply; an origin consists of protocol(http), host(domain/ip), port(3000,etc) and two urls have same origin if all 3 match. http://example.com/a & http://example.com/b have same origin bcoz diff paths dont make origin diff; cors allows servers to explicitly list out permitted origins to read its responses thus barring malicious js from diff website to access sensitive server responses; browsers enforce cors whereas servers provide cors response headers that tell browsers which cross-origin requests are permitted;
+# CORS -
+
+ browser-enforced mechanism that operates thru http headers which allows a sv to permit a webpage from one origin to access resources from a diff origin; exists bcoz browsers(follow a same-origin policy) by default block such req to protect user data; common use cases include api access, loading external web fonts, textures; condtns like cookie policies still apply; an origin consists of protocol(http), host(domain/ip), port(3000,etc) and two urls have same origin if all 3 match. http://example.com/a & http://example.com/b have same origin bcoz diff paths dont make origin diff; cors allows servers to explicitly list out permitted origins to read its responses thus barring malicious js from diff website to access sensitive server responses; browsers enforce cors whereas servers provide cors response headers that tell browsers which cross-origin requests are permitted;
 
     Header                                      Purpose 
 Access-Control-Allow-Origin             Specifies which origin may read the response 
