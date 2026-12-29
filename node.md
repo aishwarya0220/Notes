@@ -151,6 +151,26 @@ This will not catch the error because the callback executes later, outside the s
 
 express introduces a centralised error handling pattern which provides centralized error-handling middleware; instead of repeating try/catch blocks and status responses in every controller, we forward errors to this global handler using next(err); error-handling middleware has 4 params(err, req, res, next) and express recognizes it based on this signature; merits: avoids duplicate code, maintains consistent API responses, makes debugging easier, keeps business logic separate from error-handling logic.
 
+# Event emitters
+
+supports built-in; executes listeners synchronously in their registration order and doesnt make callbacks async; prependListener() breaks this rule by adding an event listener to the very beginning of the listeners array for a specific event; 
+
+few edge cases:(cover with js)
+1) off() in node removes only one registration at a time(most recent)
+2) Node.js treats the event named 'error' specially; if emit an error without registering an error listener, Node.js throws the error and program crashes; can be gracefully handled by adding a listener for 'error' event; other event names don't have this special behavior(they do nothing if no listener found);
+
+    const emitter = new EventEmitter();
+
+    emitter.on('error', (err) => {
+        console.log('Handled:', err.message);
+    });
+
+    emitter.emit('error', new Error('Something went wrong'));
+
+    console.log('After error');
+
+3) unlike js custom class, emit() in node returns bool(true if listener exists, else false). eg. console.log(emitter.emit('hello')), console.log(emitter.emit('unknown')) both return bool
+
 # why node over java, python, go
 
 unified full stack language; faster developt & less boilerplate(few loc); handles simultaneous connections with low overhead(single threaded); node apps have smaller memory footprint and faster startup times than jvm thus reduce cloud infra costs; js built in native support for json helps parsing and sending data b/w db and client w/o heavy serialization layers; 
@@ -170,4 +190,3 @@ While both Python and Go are powerhouse backend languages, each trades away diff
 - why not make all languages compile directly into native machine code? since that makes them faster: compiling directly to native machine code makes programs start faster and run predictably but it comes at a cost; portability(machine code compiled for a mac wont run on windows or android; languages relying on vm compile to bytecode which is then translated by vm to whatever device the user has), modern runtimes(jvm, v8) use JIT compilers which watch the code while it runs and compile the most-used parts into native machine code on the fly. since jit compiler can see real-world usage data as the program executes, it can sometimes apply aggressive optimizations that a traditional static compiler couldn't predict ahead of time; compiled machine-code program communicates straight with the operating system kernel, making it harder to restrict what files or memory it touches without external OS-level containers whereas since js,etc code runs in a managed virtual env, the vm can strictly block untrusted code from accessing local file syst or hardware; compiling takes time since req heavy computation whereas interpreted lang give instant feedback with zero build step speeding up prototyping
 
 - why not cpp for web backend? backend is bottlenecked by network i/o, db queries rather than raw cpu computation; it has complex syntax, boilerplate, and slow compilation times; public facing servers handle unpredictable user input. in c++, manual memory management means a single mistake can cause a segmentation fault that crashes the entire server, or introduce severe security vulnerabilities; java/js/python offer plug and play libraries due to mature web ecosyst; while c++ not suitable for standard crud, it dominates specialized, compute-heavy backend infrastructure where microsecond latency or hardware efficiency saves millions of dollars. eg. hft, multiplayer game servers(gta 6), core infra(db, nginx)
-

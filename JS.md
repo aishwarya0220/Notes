@@ -246,7 +246,7 @@ const user = new permanentAlex("Real Alex");
 console.log(user.name); // Output: "Real Alex"
 
 
-- Arrow f(n) and this keyword: when you see an arrow function, throw the 4 precedence rules out the window. just look at where the function was typed in the codebase; doesnt have its own this binding and rather inherits this from surrounding(enclosing) scope where the f(n) was physically defined
+- Arrow f(n) and this keyword: when you see an arrow function, throw the 4 precedence rules out the window. just look at where the function was typed in the codebase; doesnt have its own this binding and rather inherits this from surrounding(enclosing) scope where the f(n) was physically defined; also applicable for other concepts like event emitters of nodejs;
 
 const user = {
   name: "Alex",
@@ -1071,7 +1071,53 @@ design pattern that allows objects to communicate asynchronously by emitting nam
 3) off(event): removes a previously registered listener; 
 4) once(event, callback): executes a callback only the first time an event is emitted; eg. if same event is emitted multiple times using diff callbacks, only the first one is triggered and others are ignored
 
-implement a event emitter class(machine-coding), in production we use the producer-subscriber model(kafka/message queues) then when is this actually used in apps?
+
+class EventEmitter{         // since core js doesnt have a built in event emitter. THOUGH NODE.JS PROVIDES IT
+  constructor(){
+    this.events = {}
+  }
+
+  on(event, callback){
+    if(!this.events[event]){
+      this.events[event] = []
+    }
+
+    this.events[event].push(callback)
+  }
+
+  emit(event, ...args){
+    if(!this.events[event]) return
+
+    this.events[event].forEach(callback => {
+      callback(...args)
+    })
+  }
+
+  off(event, callback){
+    if(!this.events[event]) return
+
+    this.events[event] = this.events[event].filter(
+      cb => cb !== callback
+    )
+  }
+
+  once(event, callback){
+    const wrapper = (...args) => {
+      this.off(event, wrapper)          // removes the callback from callback arr
+      callback(...args)                 // executes callback f(n)s passed as params
+    }
+
+    this.on(event, wrapper)             // is executed first and puts wrapper() on hold until event emits
+  }                                     // works in such way that the callback is never passed as param so .once rule works
+}
+
+- few interesting edge cases:(cover with node)
+1) Registering the same callback multiple times: both node and js allow duplicate registrations; off()
+2) registering same callback with on() and once(): both execute as per their rules
+3) Removing a listener during emit(): listeners registered at the beginning of an emission are called in order during that emission. removing a listener during the emission affects subsequent emissions, not the emission already in progress; similarly adding new listener during emit doesnt execute in current emission but from next; 
+4) nested listeners: wa notes
+
+in production we use the producer-subscriber model(kafka/message queues) then when is this actually used in apps? EventEmitter is primarily used for event-driven communication within a single node process. it allows different modules to communicate without having direct dependencies on each other. eg. User registered → Send welcome email, File uploaded → Start processing; whereas Kafka and RabbitMQ solve a different problem: communication between distributed services or processes. For example, within an Order Service, I might use EventEmitter to notify different modules about an order being placed. But if my Inventory Service and Notification Service are separate microservices, I would use a message broker like Kafka or RabbitMQ. EventEmitter is lightweight and doesn't require additional infrastructure, whereas message brokers provide distributed communication, persistence and other messaging capabilities.
 
 # Implementation from scratch
 
