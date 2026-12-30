@@ -1115,9 +1115,17 @@ class EventEmitter{         // since core js doesnt have a built in event emitte
 1) Registering the same callback multiple times: both node and js allow duplicate registrations; off()
 2) registering same callback with on() and once(): both execute as per their rules
 3) Removing a listener during emit(): listeners registered at the beginning of an emission are called in order during that emission. removing a listener during the emission affects subsequent emissions, not the emission already in progress; similarly adding new listener during emit doesnt execute in current emission but from next; 
-4) nested listeners: wa notes
+4) nested listeners: introduce issues like memory leaks, duplicate execution and execution order confusion. best practices include using .once() for nested listeners
 
 in production we use the producer-subscriber model(kafka/message queues) then when is this actually used in apps? EventEmitter is primarily used for event-driven communication within a single node process. it allows different modules to communicate without having direct dependencies on each other. eg. User registered → Send welcome email, File uploaded → Start processing; whereas Kafka and RabbitMQ solve a different problem: communication between distributed services or processes. For example, within an Order Service, I might use EventEmitter to notify different modules about an order being placed. But if my Inventory Service and Notification Service are separate microservices, I would use a message broker like Kafka or RabbitMQ. EventEmitter is lightweight and doesn't require additional infrastructure, whereas message brokers provide distributed communication, persistence and other messaging capabilities.
+
+# Garbage collection
+
+memory mgt is performed by v8 engine; v8 automatically allocates memory when objects are created and uses Garbage Collection (GC) to clean up memory that is no longer needed; eg. memory is allocated for a variable object defined in a f(n). after f(n) finishes executg, the local variable is no longer accessible and if nothing else references the obj, it becomes eligible for garbage collection(automatic process of identifying and removing objects from memory that are no longer reachable by the application). however being eligible for garbage collection doesn't mean memory is freed immediately; v8 uses reachability concept for gc; an object is reachable if a chain of references connects it to a GC root, and unreachable (eligible for cleanup) if no such path exists; GC Roots are starting points from which V8 checks whether objects are reachable. can be global variables, currently active call stack references; heap is the unstructured memory space where objects, arrays, and functions are stored, and garbage collection is the automated process that frees up this space when those items are no longer needed; V8 uses generational garbage collection, where newly created objects are generally placed in the young generation. Objects that survive multiple collections can be promoted to the old generation.
+
+# Memory Leak
+
+memory leak happens when an application keeps references to objects that it no longer needs; as these obj are still reachable, the garbage collector cannot remove them thus memory usage keeps increasing over time; causes: global variables(don't cause memory leaks on their own but can enable leaks by keeping data alive longer than needed or losing track of allocated blocks); can detect memory leaks by using builtin memoryUsage node method; can be prevented by: Avoid unnecessary global variables, Remove unused event listeners, Clear timers, Be careful with closures(avoid retaining large objects); 
 
 # Implementation from scratch
 

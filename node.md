@@ -65,7 +65,10 @@ const fs = require("node:fs");
 
 - What is libUV?
 
-C library that provides support for async i/o based on event loops(such as reading files, making n/w req, handle dns lookups); it implements the event loop phases; ops that cant be easily made non-blocking at OS level(like fs, dns lookups, crypto f(n)s) are offloaded by libuv to a _thread pool_(default 4 threads(configurable)); once worker thread finishes task, result is pushed to event loop; thus node js is single threaded for normal js execn but its runtime is not strictly single threaded; for n/w i/o(http req, tcp socket), libuv leverages OS's native async mechanism(eg. epoll on linux, iocp on windows)
+C library that provides support for async i/o based on event loops(such as reading files, making n/w req, handle dns lookups); it implements the event loop phases; ops that cant be easily made non-blocking at OS level(like fs, dns lookups, crypto f(n)s) are offloaded by libuv to a _thread pool_(default 4 threads(configurable)); once worker thread finishes task, result is pushed to event loop; thus node js is single threaded for normal js execn but its runtime is not strictly single threaded; these threads help execute js in multiple threads within the same node process(i.e same OS process); each worker has its own js execn thread/v8/ event loop/js memory; 
+on the other hand, child processes allow us to run external system commands, scripts(thus can support diff languages like cpp/py), or separate Node.js instances in their own operating system processes unlike worker which which execute js within same node process. mutual communication happens thru IPC (Inter-Process Communication). has stronger crash isolation but also carries higher creation overhead; the cluster module is built on top of the child process functionality; unlike child process which is usually used to execute a separate task, cluster module is used to create multiple node/worker processes to scale a server application that can share same server port across CPU cores. overall request handling capacity can increase when you create 4 worker processes as each worker has its own event loop and can handle requests independently
+
+for n/w i/o(http req, tcp socket), libuv leverages OS's native async mechanism(eg. epoll on linux, iocp on windows);
 
 setTimeout() vs setImmediate() vs process.nextTick() which implements first? process.nextTick() always wins first, followed by setImmediate(), and setTimeout(); however for setImmediate() and setTimeout(), either can run first, depends on the phase. however when both inside a callback, setImmediate() precedes
 
@@ -153,7 +156,7 @@ express introduces a centralised error handling pattern which provides centraliz
 
 # Event emitters
 
-supports built-in; executes listeners synchronously in their registration order and doesnt make callbacks async; prependListener() breaks this rule by adding an event listener to the very beginning of the listeners array for a specific event; 
+supports built-in; executes listeners synchronously in their registration order and doesnt make callbacks async; prependListener() breaks this rule by adding an event listener to the very beginning of the listeners array for a specific event; by default gives a warning(not an exception) when more than 10 listeners are registered for a particular event on an emitter. does not prevent listeners from being added. can increase the max limit of listeners though not blindly recommended as leads to memory leak vulnerabilities
 
 few edge cases:(cover with js)
 1) off() in node removes only one registration at a time(most recent)
@@ -170,6 +173,16 @@ few edge cases:(cover with js)
     console.log('After error');
 
 3) unlike js custom class, emit() in node returns bool(true if listener exists, else false). eg. console.log(emitter.emit('hello')), console.log(emitter.emit('unknown')) both return bool
+
+4) async callbacks: EventEmitter by itself is synchronous, even if listeners are declared async; it does not wait for async listeners to finish and processes further listeners; in case the async listener throws error, the rejected Promise is not automatically forwarded to the emitter's 'error' event. It can become an unhandled Promise rejection(breaks node process); it can be handled gracefully by captureRejections property which automatically routes rejected Promises from listeners to the error-handling mechanism
+
+# Graceful shutdown
+
+means safely stopping a node application without abruptly terminating ongoing requests or operations; it ensures that server stops accepting new requests, existing requests are allowed to finish, db connections are closed, background jobs are completed or safely stopped and finally node process exits; node provides 'process' module to listen for operating system signals; can listen to imp signals like SIGTERM(standard POSIX signal that politely asks a Unix/Linux process to terminate, giving it time to clean up before exiting) or SIGINT(interrupt signal sent to a process. Usually comes from a user interrupting a program. eg. ctrl + C) using process.on("SIGTERM/INT", callback); callback uses server.close()(generally needs a timeout to counter situation where api req takes lot of time) to stop accepting new connections and waits for existing connections to finish before invoking its callback and a db closing line. in prodcn, must account for websockets, etc; process.exit() is generally called at the end which immediately terminates the node process whereas process.exitCode() sets the exit code but allows Node.js to finish pending operations naturally; unlike other signals, SIGKILL and SIGSTOP cannot be caught, blocked, or ignored as are enforced by the operating system and cannot be intercepted by the application; if no callback defined in process.on() then default behavior of process termination applies
+
+# Process signals
+
+notification sent to a running process by the operating system or another process to inform it that something has happened; can listen using process.on()/once(); generally used for graceful shutdowns; signals include SIGUSR1/2(Custom user defined signal and application behavior), SIGQUIT(usually terminates a process and writes a core dump(file containing a snapshot of a running program's memory at the exact moment it crashes or receives a fatal signal like SIGQUIT) for debugging), SIGKILL(Forces the process to terminate immediately); 
 
 # why node over java, python, go
 

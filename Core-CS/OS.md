@@ -15,6 +15,8 @@ Threads belonging to the same process share: Code, Data, Heap, Open files/resour
 
 - Multithreading - runs multiple instruction sequences inside a single program to handle tasks concurrently; commn b/w threads is relatively easier <- adv and also danger bcoz of sync issues; since threads share the same process resources, a serious failure in one thread can potentially bring down the entire process
 
+- CPU Cores - CPU core is an individual processing unit inside a computer's processor (CPU) that reads, decodes, and executes instructions on its own. Think of a CPU as an office and each core as a worker—having more cores lets your system juggle more tasks at the same time instead of forcing everything into one line
+
 - CPU bound tasks - execution speed is limited by the processing power of the CPU
 
 - I/O bound tasks - execution speed is limited by time spent waiting for external input/output operations like disk reads or network requests; threads can be useful
