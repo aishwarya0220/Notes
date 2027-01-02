@@ -97,3 +97,7 @@ why uber switched from postgres to mysql?
 3) dynamoDB
 
 4) cassandra
+
+# circuit breakers
+
+circuit breaker in microservices is a safety rule that stops your app from calling a broken or slow service again and again, so one bad service does not crash the rest of the system; eg. in paymt gateways if a card processor times out, show a "try again later" message or queue the order instead of freezing checkout
